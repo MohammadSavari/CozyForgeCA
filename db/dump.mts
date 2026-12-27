@@ -2,7 +2,7 @@ import { gunzipSync, gzipSync } from 'node:zlib';
 import { applyMigrations, type Database } from './migrations.mts';
 
 // Tables in the order they are restored: a table comes after those it refers to.
-export const SAVED = ['settings', 'products', 'orders', 'designs', 'comments', 'events'];
+export const SAVED = ['settings', 'products', 'orders', 'designs', 'comments', 'events', 'logins'];
 // Left out on purpose. After a restore, people sign in again and Etsy is connected again.
 export const LEFT_OUT = ['sessions', 'attempts', 'etsy_connection', 'migrations'];
 

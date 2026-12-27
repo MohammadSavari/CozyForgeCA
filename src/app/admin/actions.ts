@@ -28,6 +28,13 @@ export async function signInOwner(_: Answer, form: FormData): Promise<Answer> {
   redirect('/admin');
 }
 
+// Every device signs in again, this one too.
+export async function signOutEverywhere(): Promise<Answer> {
+  await requireOwner();
+  await db().query('delete from sessions where is_owner');
+  redirect('/admin/sign-in');
+}
+
 async function act(task: (t: Database) => Promise<void>): Promise<Answer> {
   await requireOwner();
   try {

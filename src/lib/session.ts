@@ -22,9 +22,10 @@ export const shop = cache(async () => resolve(await shopSettings(db())));
 export const orderStillOpen = async (orderId: string) =>
   codeWorks(currentDesign(await readDesigns(db(), orderId))?.review ?? null, new Date());
 
+const codeOf = (cookie: string) => (cookie === OWNER_COOKIE ? setting('ADMIN_CODE') : '');
 const visitor = async (cookie: string) => {
   const token = (await cookies()).get(cookie)?.value;
-  return token ? findSession(db(), authSecret(), token) : null;
+  return token ? findSession(db(), authSecret(), token, codeOf(cookie)) : null;
 };
 
 export const isOwner = cache(async () => (await visitor(OWNER_COOKIE))?.owner === true);
@@ -60,7 +61,7 @@ export async function startSession(cookie: string, token: string, days: number) 
 export async function stopSession(cookie: string) {
   const jar = await cookies();
   const token = jar.get(cookie)?.value;
-  if (token) await endSession(db(), authSecret(), token);
+  if (token) await endSession(db(), authSecret(), token, codeOf(cookie));
   jar.delete({ name: cookie, path: '/', secure: true });
 }
 

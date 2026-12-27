@@ -41,10 +41,19 @@ async function request(target: string, init: RequestInit = {}) {
     service: 's3',
     region: endpoint.hostname.split('.')[1],
   });
-  const response = await client.fetch(`${endpoint.origin}/${setting('B2_BUCKET')}${target}`, {
-    ...init,
-    signal: AbortSignal.timeout(120_000),
-  });
+  const url = `${endpoint.origin}/${setting('B2_BUCKET')}${target}`;
+  // Only the signature comes from the client. The bytes go straight to fetch: inside a signed Request, Next.js
+  // sends them as a stream without a length, and Backblaze answers 411.
+  const send = async () => {
+    const { headers } = await client.sign(url, init);
+    return fetch(url, { ...init, headers, cache: 'no-store', signal: AbortSignal.timeout(120_000) });
+  };
+  let response = await send();
+  // Backblaze now and then says that it is busy and asks to try again.
+  for (let wait = 500; (response.status >= 500 || response.status === 429) && wait <= 4000; wait *= 2) {
+    await new Promise(r => setTimeout(r, wait));
+    response = await send();
+  }
   if (!response.ok) throw new Error(`Backblaze answered ${response.status} to ${init.method ?? 'GET'}`);
   return response;
 }

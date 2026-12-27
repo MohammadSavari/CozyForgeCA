@@ -9,7 +9,7 @@ const show = (ms: number) => {
 };
 
 // Counts from the server's idea of the time left, because this device's clock may be wrong.
-export function Countdown({ ms }: { ms: number }) {
+export function Countdown({ ms, total }: { ms: number; total: number }) {
   const [now, setNow] = useState(ms);
   useEffect(() => {
     const end = Date.now() + ms;
@@ -23,5 +23,14 @@ export function Countdown({ ms }: { ms: number }) {
     }, 1000);
     return () => clearInterval(timer);
   }, [ms]);
-  return <strong role="timer">{show(now)}</strong>;
+  const part = Math.max(0, Math.min(1, now / Math.max(total, 1)));
+  return (
+    <p className="countdown">
+      <svg width="64" height="64" viewBox="0 0 64 64" aria-hidden="true">
+        <circle className="track" cx="32" cy="32" r="27" />
+        <circle className="rest" cx="32" cy="32" r="27" pathLength="1" strokeDasharray={`${part.toFixed(4)} 1`} transform="rotate(-90 32 32)" />
+      </svg>
+      <strong role="timer">{show(now)}</strong>
+    </p>
+  );
 }

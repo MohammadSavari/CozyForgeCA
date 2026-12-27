@@ -423,7 +423,7 @@ export interface ListedOrder extends Order {
   number: number | null;
   draft: boolean; // a newer design has not been sent
   unread: number;
-  previewKey: string | null;
+  pictureOf: string | null; // the newest design, sent or not
 }
 
 export async function listOrders(db: Database): Promise<ListedOrder[]> {
@@ -431,13 +431,13 @@ export async function listOrders(db: Database): Promise<ListedOrder[]> {
     await db.query(`${ORDER} order by o.created_at desc, o.id desc`),
     await db.query(`${DESIGN} d where sent_number is not null and not exists (select 1 from designs n where n.order_id = d.order_id and n.sent_number > d.sent_number)`),
     await db.query("select order_id::text as id, count(*)::int as n from comments where author = 'customer' and read_at is null group by order_id"),
-    await db.query('select order_id::text as id from designs group by order_id having max(id) > coalesce(max(id) filter (where sent_number is not null), 0)'),
+    await db.query('select order_id::text as id, max(id)::text as newest, max(id) > coalesce(max(id) filter (where sent_number is not null), 0) as draft from designs group by order_id'),
   ];
   const sent = new Map(designs.rows.map(r => [r.order_id as string, toDesign(r)]));
   const news = new Map(unread.rows.map(r => [r.id as string, r.n as number]));
-  const waiting = new Set(drafts.rows.map(r => r.id as string));
+  const newest = new Map(drafts.rows.map(r => [r.id as string, r as { newest: string; draft: boolean }]));
   return (orders.rows as unknown as Order[]).map(o => {
     const d = sent.get(o.id);
-    return { ...o, review: d?.review ?? null, number: d?.number ?? null, previewKey: d?.previewKey ?? null, draft: waiting.has(o.id), unread: news.get(o.id) ?? 0 };
+    return { ...o, review: d?.review ?? null, number: d?.number ?? null, pictureOf: newest.get(o.id)?.newest ?? null, draft: newest.get(o.id)?.draft ?? false, unread: news.get(o.id) ?? 0 };
   });
 }

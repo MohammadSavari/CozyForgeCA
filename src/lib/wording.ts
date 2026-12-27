@@ -7,6 +7,11 @@ export const when = (date: Date, zone: string) => new Intl.DateTimeFormat('en-CA
   timeZone: zone, weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit', timeZoneName: 'short',
 }).format(date);
 
+// With the year, for lists that go back a long time.
+export const whenExactly = (date: Date, zone: string) => new Intl.DateTimeFormat('en-CA', {
+  timeZone: zone, weekday: 'short', year: 'numeric', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit', timeZoneName: 'short',
+}).format(date);
+
 export function span(ms: number): string {
   const minutes = Math.max(0, Math.ceil(ms / 60_000));
   if (minutes < 60) return `${minutes} min`;

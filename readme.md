@@ -33,7 +33,7 @@ A design keeps the rules it was sent with. Later changes apply only to new versi
 You need Node 22.18 or newer, [Inkscape](https://inkscape.org) 1.4, and Python 3 with `numpy`, `opencv-python`, `contourpy`, `fonttools` and `pillow`.
 
 1. Copy `.env.example` to `.env`.
-2. Set `LOCAL_DATA=data`, `ADMIN_CODE`, `AUTH_SECRET` and `SITE_URL=http://localhost:3000`. If Python is not on the path, also set `PYTHON`.
+2. Set `LOCAL_DATA=data`, `ADMIN_CODE`, `AUTH_SECRET` and `SITE_URL=http://localhost:3000`. Set `PYTHON` to the Python that has those packages, unless it is the one that `python` starts.
 3. Run `npm install`, then `npm run dev`.
 4. Open http://localhost:3000/admin.
 
@@ -83,6 +83,8 @@ Laser files need memory for Inkscape. If saving a design fails while the rest wo
 | `B2_BUCKET`, `B2_KEY_ID`, `B2_APPLICATION_KEY` | Bucket name and its key | web, backup |
 | `ETSY_API_KEY`, `ETSY_SHARED_SECRET` | From Etsy, see below | web, etsy-sync |
 
+**If `ADMIN_CODE` may have leaked, change it.** That signs out every device of the shop, and customer codes keep working.
+
 **Keep a copy of `AUTH_SECRET` somewhere safe.** If it changes or is lost, everyone is signed out, every customer code stops working, and Etsy must be connected again.
 
 **This repository is public.** Secrets belong only in `.env`, which Git ignores, and in Railway. If one is ever committed, replace it at the service; deleting the file is not enough.
@@ -126,6 +128,8 @@ Copy a folder and add one entry to a list: see [studios/README.md](studios/READM
 - A customer reaches only their own order, and only the picture, never the laser files.
 - Deleting an order deletes its files. Old database backups keep its details for up to 30 days.
 - Customer pages have no third-party scripts. The owner's map page loads map tiles from OpenStreetMap.
+- **A place you put on a map is sent to public OpenStreetMap servers** to fetch its streets. It may be a customer's home, so mention this in the shop's privacy text. No name is sent.
+- The site keeps when each customer signed in or came back, for one year, without their network address. Mention this too.
 
 ## Credits
 

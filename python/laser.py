@@ -158,7 +158,7 @@ def hex_rgb(h):
     return np.array([int(h[i:i + 2], 16) for i in (1, 3, 5)], dtype=np.float32) / 255
 
 
-def picture(done, w, h, tmp, out, glow='#8fd3ff', back='#14110d', mirrored=False):
+def picture(done, w, h, tmp, out, glow='#ffcf94', back='#14110d', mirrored=False):
     """what the customer sees: the engraving glowing in the dark, the edge of the acrylic faintly lit"""
     px = 1800 / max(w, h)
     size = f'--export-width={round(w * px)}', f'--export-height={round(h * px)}'

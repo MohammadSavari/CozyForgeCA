@@ -2,6 +2,7 @@
 import { approve, extend, undo, write } from '@/app/design/actions';
 import { ActionForm } from '@/components/action-form';
 import { Countdown } from '@/components/countdown';
+import { Progress } from '@/components/graphics';
 import { LocalText } from '@/components/local-text';
 import { db } from '@/lib/db';
 import { changesAsked, currentDesign, orderSettings, readComments, readDesigns, readOrder, type Design } from '@/lib/orders';
@@ -26,7 +27,7 @@ export async function CustomerView({ orderId, draft }: { orderId: string; draft?
   const name = order.customerName;
   const title = fill(s.title, { name });
   if (!design?.review) {
-    return <section className="card"><h1>{title}</h1><p className="pre">{s.nothingYet}</p></section>;
+    return <section className="night show"><div className="stack"><h1>{title}</h1><p className="pre">{s.nothingYet}</p></div></section>;
   }
 
   const v = design.review;
@@ -42,17 +43,21 @@ export async function CustomerView({ orderId, draft }: { orderId: string; draft?
 
   return (
     <>
-      <h1>{title}</h1>
-      {open && <p className="pre">{s.intro}</p>}
-      <section className="card">
+      <section className="night show">
+        <figure className="lamp"><Picture design={design} name={title} /></figure>
+        <div className="stack">
+        <h1>{title}</h1>
+        <Progress steps={[s.trackLook, s.trackAnswer, s.trackMake]} now={v.decision === 'approved' ? 2 : v.decision === 'changes' ? 0 : 1} />
         <p className="status" role="status"><LocalText text={stateText(s, v)} times={times} zone={v.rules.zone} /></p>
-        {v.decision === null && v.deadline && v.deadline > now && <p><Countdown key={v.deadline.getTime()} ms={v.deadline.getTime() - now.getTime()} /></p>}
+        {v.decision === null && v.deadline && v.deadline > now && <Countdown key={v.deadline.getTime()} ms={v.deadline.getTime() - now.getTime()} total={v.limitMs} />}
         {undoEnd && undoEnd > now && (
           <ActionForm action={undo} disabled={only}>{id}<button className="button" type="submit">{s.undoButton}</button></ActionForm>
         )}
+        {open && <a className="button primary" href="#answer">{s.answerLink}</a>}
+        </div>
       </section>
 
-      <figure className="stage"><Picture design={design} name={title} /></figure>
+      {open && <p className="pre lead">{s.intro}</p>}
       {(design.message || size || design.texts.length > 0) && (
         <section className="card">
           {design.message && <p className="pre">{design.message}</p>}
@@ -66,8 +71,10 @@ export async function CustomerView({ orderId, draft }: { orderId: string; draft?
         </section>
       )}
 
+      <div className="answers" id="answer">
       {open && (
         <section className="card">
+          <h2>{s.approveTitle}</h2>
           <ActionForm action={approve} disabled={only}>
             {id}
             {v.rules.checklist.map(line => (
@@ -83,7 +90,7 @@ export async function CustomerView({ orderId, draft }: { orderId: string; draft?
 
       {(comments.length > 0 || mayWrite) && (
         <section className="card">
-          <h2>{s.commentsTitle}</h2>
+          <h2>{comments.length > 0 || !open ? s.commentsTitle : s.changeTitle}</h2>
           {comments.length > 0 && (
             <ul className="comments">
               {comments.map(c => (
@@ -107,6 +114,7 @@ export async function CustomerView({ orderId, draft }: { orderId: string; draft?
           )}
         </section>
       )}
+      </div>
 
       {older.length > 0 && (
         <section className="card">

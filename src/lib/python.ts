@@ -23,9 +23,20 @@ function start(job: string, input: unknown, seconds: number): Promise<unknown> {
       else out.push(d);
     });
     child.stderr.on('data', (d: Buffer) => { errors = (errors + d.toString()).slice(-2000); });
-    child.on('error', error => { clearTimeout(timer); reject(error); });
+    child.on('error', error => {
+      clearTimeout(timer);
+      console.error('Python did not start:', error.message);
+      reject(new JobProblem('Python was not found on the server. On a computer, set PYTHON in .env and restart the site.'));
+    });
     child.on('close', code => {
       clearTimeout(timer);
+      const missing = /ModuleNotFoundError: No module named '([\w.]+)'/.exec(errors)?.[1];
+      if (missing) return reject(new JobProblem(`Python has no "${missing}" package. On a computer, set PYTHON in .env to a Python that has it and restart the site.`));
+      if (/Inkscape.*FileNotFoundError|FileNotFoundError.*(inkscape|WinError 2)/is.test(errors)) return reject(new JobProblem('Inkscape was not found on the server.'));
+      if (code === null || /died with <Signals|MemoryError/.test(errors)) {
+        console.error(`The job "${job}" was stopped:`, errors.trim().split('\n').at(-1));
+        return reject(new JobProblem('The server stopped the job: it took too long or ran out of memory. Check the memory of the service.'));
+      }
       if (code !== 0) return reject(new Error(`The job "${job}" failed (${code ?? 'stopped'}): ${errors.trim().split('\n').at(-1) ?? ''}`));
       try {
         const answer = JSON.parse(Buffer.concat(out).toString('utf8')) as { problem?: string };

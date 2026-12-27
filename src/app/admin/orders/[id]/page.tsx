@@ -5,8 +5,10 @@ import { notFound } from 'next/navigation';
 import { ActionForm } from '@/components/action-form';
 import { CopyText } from '@/components/copy-text';
 import { FileForm } from '@/components/file-form';
+import { Progress, StudioIcon } from '@/components/graphics';
 import { OrderFields } from '@/components/order-fields';
 import { Badge, StateBadge } from '@/components/state-badge';
+import { readLogins } from '@/lib/accounts';
 import { db, transaction } from '@/lib/db';
 import * as o from '@/lib/orders';
 import { readProducts } from '@/lib/products';
@@ -14,7 +16,7 @@ import { undoUntil } from '@/lib/rules';
 import { authSecret, requireOwner } from '@/lib/session';
 import { nameAndColor } from '@/lib/settings';
 import { siteAddress } from '@/lib/site';
-import { messageToCopy, sizeText, span, when } from '@/lib/wording';
+import { messageToCopy, sizeText, span, when, whenExactly } from '@/lib/wording';
 import { STUDIOS } from '../../../../../studios/index';
 import { answer, changeOrder, chooseStep, control, newCode, removeOrder, send } from '../../actions';
 
@@ -37,6 +39,7 @@ export default async function OrderPage({ params }: PageProps<'/admin/orders/[id
     (await o.readOrder(db(), id))!, await o.orderSettings(db(), id), await o.readDesigns(db(), id), await o.readComments(db(), id),
     await o.readEvents(db(), id), await o.readOrderCode(db(), authSecret(), id), await readProducts(db()),
   ];
+  const logins = await readLogins(db(), 10, id);
   await o.markRead(db(), id);
 
   const current = o.currentDesign(designs);
@@ -51,27 +54,50 @@ export default async function OrderPage({ params }: PageProps<'/admin/orders/[id
     messageToCopy(s, review, { name: order.customerName, code: code ?? '?????-?????', site: siteAddress(), number });
   const undoEnd = v && order.step === null ? undoUntil(v) : null;
 
+  const needsDesign = !draft && (state === 'design' || state === 'changes');
+  const makeCard = (
+      <section className="card">
+        <h2>Make {designs.length ? 'a new version' : 'the design'}</h2>
+        <div className="choices">
+          {[...STUDIOS].sort((a, b) => Number(b === studio) - Number(a === studio)).map(x => (
+            <Link key={x.slug} className={`tile${x === studio ? ' chosen' : ''}`} href={`/admin/orders/${id}/design/${x.slug}`}><StudioIcon slug={x.slug} />{x.title}</Link>
+          ))}
+        </div>
+        <details open={product?.studio === 'upload' && !designs.length}>
+          <summary>Upload a design made elsewhere</summary>
+          <FileForm to={`/api/orders/${id}/upload`} button="Save as a new version">
+            <label>Picture for the customer (PNG, JPG or WebP)<input type="file" name="preview" accept="image/png,image/jpeg,image/webp" required /></label>
+            <p className="muted">It is shown on a dark background, so a transparent picture needs light lines.</p>
+            <div className="two">
+              <label>Laser PDF, if ready<input type="file" name="pdf" accept="application/pdf,.pdf" /></label>
+              <label>SVG, if ready<input type="file" name="svg" accept="image/svg+xml,.svg" /></label>
+              <label>Width (mm)<input type="number" name="width" min="1" max="2000" step="any" /></label>
+              <label>Height (mm)<input type="number" name="height" min="1" max="2000" step="any" /></label>
+            </div>
+            <label>Texts on the lamp, one per line, for the customer to check<textarea name="texts" maxLength={4000} /></label>
+            <label>Your words to the customer about this version<textarea name="message" maxLength={4000} /></label>
+          </FileForm>
+        </details>
+      </section>
+  );
+  const names = s.steps.map(line => nameAndColor(line).name);
+  const at = state === 'approved' ? 3 + names.indexOf(order.step ?? '') + 1 : state === 'design' && !draft ? 0 : draft || state === 'changes' ? 1 : 2;
+
   return (
     <>
-      <div className="row between">
+      <div className="row between mid">
         <h1>{order.customerName}</h1>
         <StateBadge s={s} state={state} step={order.step} />
       </div>
       <p className="muted">
         {[`Order #${order.id}`, order.receiptId ? `Etsy ${order.receiptId}` : '', order.productName, order.item, order.quantity > 1 ? `${order.quantity} pieces` : '', when(order.createdAt, s.zone)].filter(Boolean).join(' · ')}
       </p>
+      <Progress steps={['Design', 'Send', 'Answer', ...names]} now={Math.min(at, 2 + names.length)} done={at > 2 + names.length} />
       {code === null && <p className="problem">The code cannot be read, because AUTH_SECRET has changed. Make a new code below.</p>}
 
-      <section className="card">
-        <h2>Personalization</h2>
-        <p className="pre" dir="auto">{order.personalization || 'Nothing entered.'}</p>
-        {order.note && <><h3>Private note</h3><p className="pre">{order.note}</p></>}
-        <details>
-          <summary>Change these details</summary>
-          <ActionForm action={changeOrder}>{hidden}<OrderFields products={products} order={order} /><button className="button" type="submit">Save</button></ActionForm>
-        </details>
-      </section>
-
+      <div className="split">
+      <div className="stack">
+      {needsDesign && makeCard}
       {draft && ifSent && (
         <section className="card">
           <h2>Send version {ifSent.number} to the customer</h2>
@@ -168,30 +194,7 @@ export default async function OrderPage({ params }: PageProps<'/admin/orders/[id
         </ActionForm>
       </section>
 
-      <section className="card">
-        <h2>Make {designs.length ? 'a new version' : 'the design'}</h2>
-        <div className="row">
-          {[...STUDIOS].sort((a, b) => Number(b === studio) - Number(a === studio)).map(x => (
-            <Link key={x.slug} className={`button${x === studio ? ' primary' : ''}`} href={`/admin/orders/${id}/design/${x.slug}`}>{x.title}</Link>
-          ))}
-        </div>
-        <details open={product?.studio === 'upload' && !designs.length}>
-          <summary>Upload a design made elsewhere</summary>
-          <FileForm to={`/api/orders/${id}/upload`} button="Save as a new version">
-            <label>Picture for the customer (PNG, JPG or WebP)<input type="file" name="preview" accept="image/png,image/jpeg,image/webp" required /></label>
-            <p className="muted">It is shown on a dark background, so a transparent picture needs light lines.</p>
-            <div className="two">
-              <label>Laser PDF, if ready<input type="file" name="pdf" accept="application/pdf,.pdf" /></label>
-              <label>SVG, if ready<input type="file" name="svg" accept="image/svg+xml,.svg" /></label>
-              <label>Width (mm)<input type="number" name="width" min="1" max="2000" step="any" /></label>
-              <label>Height (mm)<input type="number" name="height" min="1" max="2000" step="any" /></label>
-            </div>
-            <label>Texts on the lamp, one per line, for the customer to check<textarea name="texts" maxLength={4000} /></label>
-            <label>Your words to the customer about this version<textarea name="message" maxLength={4000} /></label>
-          </FileForm>
-        </details>
-      </section>
-
+      {!needsDesign && makeCard}
       {designs.length > 0 && (
         <section className="card" id="versions">
           <h2>All versions</h2>
@@ -209,9 +212,23 @@ export default async function OrderPage({ params }: PageProps<'/admin/orders/[id
         </section>
       )}
 
+      </div>
+      <aside className="stack">
+      <section className="card">
+        <h2>Personalization</h2>
+        <p className="pre" dir="auto">{order.personalization || 'Nothing entered.'}</p>
+        {order.note && <><h3>Private note</h3><p className="pre">{order.note}</p></>}
+        <details>
+          <summary>Change these details</summary>
+          <ActionForm action={changeOrder}>{hidden}<OrderFields products={products} order={order} /><button className="button" type="submit">Save</button></ActionForm>
+        </details>
+      </section>
+
       <section className="card">
         <h2>Access and settings</h2>
         <p>Code: <strong>{code ?? 'unknown'}</strong></p>
+        <p>{logins.length ? 'The customer was here:' : 'The customer has not signed in yet.'}</p>
+        {logins.length > 0 && <ul className="history">{logins.map((l, i) => <li key={i}>{whenExactly(l.at, s.zone)} · {l.kind === 'visit' ? 'came back' : 'signed in'}</li>)}</ul>}
         <div className="row">
           <Link className="button" href={`/admin/orders/${id}/settings`}>Settings for this order only{Object.keys(order.settings).length ? ` (${Object.keys(order.settings).length} own)` : ''}</Link>
           <ActionForm action={newCode}>{hidden}<button className="button" type="submit">Replace the code</button></ActionForm>
@@ -232,6 +249,8 @@ export default async function OrderPage({ params }: PageProps<'/admin/orders/[id
           <button className="button danger" type="submit">Delete order #{order.id} for {order.customerName}</button>
         </ActionForm>
       </details>
+      </aside>
+      </div>
     </>
   );
 }

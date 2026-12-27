@@ -1,7 +1,8 @@
 import pg from 'pg';
 
 export function setting(name: string): string {
-  const value = process.env[name]?.trim();
+  // Quotes belong to .env files; Railway may keep them as part of the value.
+  const value = process.env[name]?.trim().replace(/^(["'])(.*)\1$/s, '$2').trim();
   if (!value) throw new Error(`${name} is not set`);
   return value;
 }

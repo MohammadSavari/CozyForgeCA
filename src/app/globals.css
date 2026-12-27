@@ -1,26 +1,28 @@
 :root {
-  color-scheme: light;
   --muted: color-mix(in srgb, var(--ink) 68%, var(--surface));
   --line: color-mix(in srgb, var(--ink) 14%, var(--surface));
   --control: color-mix(in srgb, var(--ink) 50%, var(--surface));
-  --bad: #b3261e;
+  --radius: 0.875rem;
 }
 
 * { box-sizing: border-box; }
 body {
-  margin: 0 auto;
-  max-width: 48rem;
-  padding: 0 1rem 2rem;
+  --wide: 48rem;
+  --side: max(1rem, (100% - var(--wide)) / 2);
+  margin: 0;
+  min-height: 100vh;
   background: var(--page);
   color: var(--ink);
   font: 1rem/1.5 system-ui, -apple-system, "Segoe UI", sans-serif;
   overflow-wrap: break-word;
 }
-body:has(.wide) { max-width: 90rem; }
+body:has(.mid, .show) { --wide: 72rem; }
+body:has(.wide) { --wide: 90rem; }
 
 h1, h2, h3, p, ul, ol, dl, dd, figure, fieldset { margin: 0; }
-h1 { font-size: 1.5rem; line-height: 1.25; }
-h2 { font-size: 1.125rem; line-height: 1.35; }
+h1, h2 { font-family: var(--heading), Georgia, serif; font-weight: 400; text-wrap: balance; }
+h1 { font-size: clamp(1.75rem, 1.4rem + 1.6vw, 2.5rem); line-height: 1.15; }
+h2 { font-size: 1.375rem; line-height: 1.3; }
 h3 { font-size: 1rem; }
 a { color: var(--accent); }
 :focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
@@ -34,19 +36,76 @@ main:focus { outline: none; }
 .skip { position: absolute; left: -999rem; }
 .skip:focus { left: 1rem; top: 0.5rem; padding: 0.5rem; background: var(--surface); }
 
-.site-header, .site-header nav { display: flex; flex-wrap: wrap; align-items: center; gap: 0 1.25rem; }
-.site-header { justify-content: space-between; margin-bottom: 0.5rem; }
-.site-header a, .site-header button { padding: 0.75rem 0; color: inherit; text-decoration: none; }
-.site-header > a { display: flex; align-items: center; font-weight: 700; }
+.site-header, main, footer { padding-inline: var(--side); }
+main { padding-block: 1.5rem 3rem; }
+main:has(> .night:first-child) { padding-top: 0; }
+.site-header { background: var(--stage); color: var(--on-stage); }
+.site-header a { display: inline-flex; align-items: center; gap: 0.625rem; padding: 0.625rem 0; color: inherit; font: 400 1.375rem/1.2 var(--heading), Georgia, serif; text-decoration: none; }
 .site-header img { display: block; max-height: 3rem; max-width: 12rem; }
-footer { margin-top: 2rem; color: var(--muted); font-size: 0.875rem; }
+footer { padding-block: 0 2rem; color: var(--muted); font-size: 0.875rem; }
 
-.card { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.75rem; padding: 1rem; border: 1px solid var(--line); border-radius: 0.75rem; background: var(--surface); }
+/* The dark part of a page, from edge to edge: the lamp is what gives light. */
+.night {
+  --ink: var(--on-stage); --surface: var(--stage); --accent-line: var(--on-stage);
+  --muted: color-mix(in srgb, var(--on-stage) 72%, var(--stage));
+  --line: color-mix(in srgb, var(--on-stage) 18%, var(--stage));
+  --control: color-mix(in srgb, var(--on-stage) 50%, var(--stage));
+  --bad: #ff9a90;
+  background: var(--stage); color: var(--on-stage);
+  box-shadow: 0 0 0 100vmax var(--stage); clip-path: inset(0 -100vmax);
+}
+/* The main button is lit, too. */
+.night .button.primary { border-color: var(--glow); background: var(--glow); color: var(--on-glow); }
+.night .button.primary:hover:not(:disabled) { background: color-mix(in srgb, var(--glow) 85%, white); }
+.night .status { border-color: var(--glow); background: color-mix(in srgb, var(--glow) 10%, var(--stage)); }
+.night .link, .night a:not(.button) { color: inherit; }
+.night :focus-visible, .site-header :focus-visible { outline-color: var(--on-stage); }
+
+.shop-nav { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 1rem; margin-bottom: 0.5rem; border-top: 1px solid var(--line); }
+.tabs { display: flex; flex-wrap: wrap; gap: 0 1.5rem; }
+.tabs a { padding: 0.75rem 0 0.625rem; border-bottom: 3px solid transparent; color: var(--muted) !important; font-weight: 600; text-decoration: none; }
+.tabs a:hover { color: inherit !important; }
+.tabs [aria-current] { border-color: #ff4b3e; color: inherit !important; }
+
+.welcome { display: grid; gap: 1rem 3rem; align-items: center; justify-items: center; padding: 1rem 0 3rem; }
+.welcome > .stack { width: 100%; max-width: 24rem; }
+.welcome .button { justify-self: stretch; min-height: 3.25rem; }
+.scene { width: min(100%, 24rem); height: auto; }
+@media (min-width: 48rem) { .welcome { grid-template-columns: 1fr 1fr; } }
+.welcome { min-height: calc(100vh - 3.75rem); align-content: center; margin-bottom: -3rem; }
+
+.show { display: grid; gap: 1.5rem 3rem; align-items: center; padding: 1.5rem 0 2.5rem; }
+.show .button { justify-self: start; }
+.lamp { position: relative; padding-bottom: 1.5rem; }
+.lamp::after { content: ""; position: absolute; inset: auto 8% 0; height: 3rem; background: radial-gradient(closest-side, color-mix(in srgb, var(--glow) 28%, transparent), transparent); }
+.lamp a { position: relative; display: block; }
+.lamp img { display: block; width: 100%; max-height: 72vh; object-fit: contain; }
+.lead { font-size: 1.125rem; }
+.answers { display: grid; gap: 1rem; align-items: start; scroll-margin-top: 1rem; }
+@media (min-width: 56rem) { .show:has(.lamp) { grid-template-columns: 1.2fr 1fr; } .answers:has(> :nth-child(2)) { grid-template-columns: 1fr 1fr; } }
+
+.countdown { display: flex; align-items: center; gap: 0.875rem; font-size: 1.5rem; font-variant-numeric: tabular-nums; }
+.countdown circle { fill: none; stroke-width: 5; }
+.countdown .track { stroke: var(--line); }
+.countdown .rest { stroke: var(--glow); }
+
+.progress { display: flex; padding: 0; list-style: none; font-size: 0.875rem; }
+.progress li { position: relative; display: grid; flex: 1; justify-items: center; align-content: start; gap: 0.375rem; padding: 0 0.25rem; color: var(--muted); text-align: center; }
+.progress li + li::before { content: ""; position: absolute; top: 0.9375rem; right: calc(50% + 1.25rem); left: calc(-50% + 1.25rem); height: 2px; background: var(--line); }
+.progress .dot { display: grid; place-items: center; width: 2rem; height: 2rem; border: 2px solid var(--control); border-radius: 50%; font-weight: 700; }
+.progress .past .dot { border-color: var(--ink); background: var(--ink); color: var(--surface); }
+.progress li.past::before, .progress [aria-current]::before { background: var(--ink) !important; }
+.progress [aria-current] { color: var(--ink); font-weight: 700; }
+.progress [aria-current]:not(.past) .dot { border-color: #ff4b3e; box-shadow: 0 0 0 4px rgb(255 75 62 / 0.22); }
+
+.card { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.75rem; padding: 1.25rem; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); }
 .row { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 0.75rem; }
 .between { justify-content: space-between; }
 .link { justify-self: start; padding: 0.75rem 0; border: 0; background: none; color: var(--accent); font: inherit; text-decoration: underline; cursor: pointer; }
 
 .button { display: inline-flex; align-items: center; justify-content: center; min-height: 2.75rem; padding: 0.5rem 1rem; border: 1px solid var(--control); border-radius: 0.5rem; background: transparent; color: var(--ink); font: inherit; font-weight: 600; text-decoration: none; cursor: pointer; }
+.button:hover:not(:disabled) { background: color-mix(in srgb, var(--ink) 8%, transparent); }
+.button.primary:hover:not(:disabled) { background: color-mix(in srgb, var(--accent) 86%, var(--on-accent)); }
 .button:disabled { opacity: 0.55; cursor: default; }
 .button.primary { border-color: var(--accent); background: var(--accent); color: var(--on-accent); }
 .button.danger { border-color: var(--bad); color: var(--bad); }
@@ -64,7 +123,7 @@ textarea { min-height: 6rem; resize: vertical; }
 summary { padding: 0.5rem 0; font-weight: 600; cursor: pointer; }
 details > :nth-child(2) { margin-top: 0.5rem; }
 
-.stage { overflow: hidden; border-radius: 0.75rem; background: var(--stage); }
+.stage { overflow: hidden; border-radius: var(--radius); background: var(--stage); }
 .stage img { display: block; width: 100%; max-height: 80vh; object-fit: contain; }
 .stage a { display: block; }
 .status { padding: 0.75rem 1rem; border-left: 4px solid var(--accent); border-radius: 0.25rem; background: color-mix(in srgb, var(--accent) 9%, var(--surface)); white-space: pre-wrap; }
@@ -84,6 +143,37 @@ details > :nth-child(2) { margin-top: 0.5rem; }
 .orders h2 a { color: inherit; text-decoration: none; }
 .orders h2 a::after { content: ""; position: absolute; inset: 0; border-radius: 0.75rem; } /* the whole card is the link */
 .orders li:hover { border-color: var(--control); }
+
+.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(8rem, 1fr)); gap: 0.5rem; padding: 0; list-style: none; }
+.tiles a { display: grid; gap: 0.125rem; height: 100%; padding: 0.75rem 1rem; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); color: inherit; font-size: 0.875rem; text-decoration: none; }
+.tiles a:hover { border-color: var(--control); }
+.tiles [aria-current] { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
+.tiles strong { font: 400 2rem/1.1 var(--heading), Georgia, serif; }
+.order { grid-template-columns: 7rem minmax(0, 1fr); gap: 1rem; padding: 0.75rem; }
+.thumb { display: grid; place-items: center; height: 7rem; border-radius: 0.5rem; }
+.thumb img { width: 100%; height: 100%; }
+.tight { align-content: center; gap: 0.375rem; }
+.next { color: var(--accent); font-weight: 600; }
+.next::before { content: "→ "; }
+.time-bar { display: block; width: 100%; max-width: 20rem; height: 0.375rem; margin: 0.25rem 0; border-radius: 1rem; }
+.time-bar .track { fill: var(--line); }
+.time-bar .rest { fill: var(--accent); }
+.time-bar.low .rest { fill: var(--bad); }
+@media (max-width: 30rem) { .order { grid-template-columns: 4.5rem minmax(0, 1fr); gap: 0.75rem; } .thumb { height: 5.5rem; } }
+
+.split { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem; align-items: start; }
+.split .stack { align-content: start; }
+@media (min-width: 60rem) { .split { grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); } }
+.choices { display: grid; grid-template-columns: repeat(auto-fit, minmax(7.5rem, 1fr)); gap: 0.75rem; }
+.tile { display: grid; justify-items: center; gap: 0.5rem; padding: 1rem 0.5rem; border: 1px solid var(--control); border-radius: var(--radius); color: var(--ink); font-weight: 600; text-align: center; text-decoration: none; }
+.tile svg { color: var(--accent); }
+.tile:hover, .tile.chosen { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 8%, var(--surface)); }
+
+.table { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; }
+th, td { padding: 0.625rem 0.75rem 0.625rem 0; border-bottom: 1px solid var(--line); text-align: left; }
+tbody tr:last-child td { border-bottom: 0; }
+
 .history { display: grid; gap: 0.25rem; padding: 0; list-style: none; font-size: 0.875rem; }
 
 .setting { display: grid; gap: 0.375rem; padding: 0.75rem 0; border-top: 1px solid var(--line); }
@@ -96,3 +186,22 @@ details > :nth-child(2) { margin-top: 0.5rem; }
 .side { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem; align-items: start; }
 @media (min-width: 70rem) { .side { grid-template-columns: minmax(0, 1fr) 20rem; } .studio { height: calc(100vh - 12rem); } }
 .plain { display: contents; }
+.plain > .button:not(.primary) { justify-self: start; }
+
+/* What the lamp lights, in the colour of its LEDs. */
+.lit-fill { fill: var(--glow); }
+.lit-line { stroke: var(--glow); }
+.lit-stop { stop-color: var(--glow); }
+.lit-core { stroke: color-mix(in srgb, var(--glow) 40%, white); }
+
+/* The welcome picture: the laser follows the line it burns, then the lamp lights up. */
+.scene-laser { opacity: 0; }
+@media (prefers-reduced-motion: no-preference) {
+  .scene-line { stroke-dasharray: 1; animation: engrave 3.6s 0.4s linear both; }
+  .scene-laser { offset-path: path("M160 178C112 146 96 122 96 98C96 78 110 66 127 66C141 66 153 74 160 88C167 74 179 66 193 66C210 66 224 78 224 98C224 122 208 146 160 178Z"); offset-rotate: 0deg; animation: follow 3.6s 0.4s linear both; }
+  .scene-light { animation: light 1.2s 4s ease-out both; }
+  html { scroll-behavior: smooth; }
+}
+@keyframes engrave { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+@keyframes follow { 0% { offset-distance: 0%; opacity: 1; } 97% { opacity: 1; } 100% { offset-distance: 100%; opacity: 0; } }
+@keyframes light { from { opacity: 0.12; } to { opacity: 1; } }

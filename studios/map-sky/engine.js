@@ -680,8 +680,8 @@ function drawPanel(S, SKY) {
   let bg = '';
   const outline = a => disc ? `<path d="${discOutline(disc.d, tab)}" ${a}/>` : `<rect width="${W}" height="${H}" ${a}/>`;
   if (p.finished && !S.forExport) {
-    art = art.split(PANEL.sky).join('#e6f3ff').split(PANEL.text).join('#e6f3ff').split('"#fff"').join('"#10141d"');
-    bg = outline(disc ? 'fill="#10141d" stroke="#3a4660" stroke-width="0.4"' : 'fill="#10141d"');
+    art = art.split(PANEL.sky).join('#ffe6c4').split(PANEL.text).join('#ffe6c4').split('"#fff"').join('"#14110d"');
+    bg = outline(disc ? 'fill="#14110d" stroke="#5a4a38" stroke-width="0.4"' : 'fill="#14110d"');
   }
   const cut = p.cut ? `<g id="CUT">${outline(`fill="none" stroke="${PANEL.cut}" stroke-width="${S.forExport ? PANEL.hairline : 0.4}"`)}</g>` : '';
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${-pad} ${-pad} ${PW} ${PH}" width="${PW}mm" height="${PH}mm">${bg}${art}${cut}</svg>`;

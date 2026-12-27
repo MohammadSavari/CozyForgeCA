@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { applyMigrations } from '../db/migrations.mts';
-import { createSession, findSession, readCode, seal, signIn, signInAsOwner, unseal } from '../src/lib/accounts.ts';
+import { createSession, findSession, logIn, logVisit, networkOf, readCode, readLogins, seal, signIn, signInAsOwner, unseal } from '../src/lib/accounts.ts';
 import * as o from '../src/lib/orders.ts';
 import { codeWorks } from '../src/lib/rules.ts';
 import type { Changes } from '../src/lib/settings.ts';
@@ -210,4 +210,37 @@ test('the list, and deleting an order with everything in it', async () => {
   }
   assert.equal(await o.readOrder(db, id), null);
   assert.equal(await o.readOrder(db, "1' or 1=1"), null);
+});
+
+test('one IPv6 connection counts as one network', () => {
+  assert.equal(networkOf('2001:db8::1:2'), networkOf('2001:0db8:0:0:ffff::9'));
+  assert.notEqual(networkOf('2001:db8:0:1::1'), networkOf('2001:db8:0:2::1'));
+  assert.equal(networkOf('::ffff:192.0.2.7'), '192.0.2.7');
+  assert.equal(networkOf('192.0.2.7'), '192.0.2.7');
+  assert.equal(networkOf('unknown'), 'unknown');
+});
+
+test('many wrong codes elsewhere never lock the owner out, and a new admin code ends the old sessions', async () => {
+  await db.query("insert into attempts (network) select decode(md5(i::text), 'hex') from generate_series(1, 50000) i");
+  assert.deepEqual(await signIn(db, SECRET, 'AAAAA-AAAAA', '9.9.9.9', 30, async () => true), { problem: 'limit' });
+  const result = await signInAsOwner(db, SECRET, 'a'.repeat(20), 'a'.repeat(20), '9.9.9.9');
+  assert.ok('token' in result);
+  assert.deepEqual(await findSession(db, SECRET, result.token, 'a'.repeat(20)), { owner: true });
+  assert.equal(await findSession(db, SECRET, result.token, 'b'.repeat(20)), null);
+  assert.equal(await findSession(db, SECRET, result.token), null);
+  await db.query('delete from attempts');
+});
+
+test('sign-ins and visits are kept for a year, and a visit counts once in half an hour', async () => {
+  await db.query('delete from logins');
+  const id = (await db.query("insert into orders (customer_name, code_hash, code_sealed) values ('Log', 'log', 'log') returning id::text")).rows[0]!.id as string;
+  await logIn(db, id, 'sign-in');
+  await logVisit(db, id);
+  assert.deepEqual((await readLogins(db, 10, id)).map(l => [l.name, l.kind]), [['Log', 'sign-in']]);
+  await db.query("update logins set at = now() - interval '31 minutes'");
+  await logVisit(db, id);
+  assert.deepEqual((await readLogins(db, 10, id)).map(l => l.kind), ['visit', 'sign-in']);
+  await db.query("update logins set at = now() - interval '2 years' where kind = 'visit'");
+  await logIn(db, null, 'sign-in');
+  assert.deepEqual((await readLogins(db, 10)).map(l => l.orderId), [null, id]);
 });

@@ -27,7 +27,7 @@ export default async function ProductsPage({ searchParams }: PageProps<'/admin/p
         <section className="card"><ProductForm key={chosen.id} product={chosen} studios={STUDIOS} /></section>
         <h2>Settings for this lamp type</h2>
         <SettingsForm level="product" id={chosen.id} own={clean(chosen.settings) as Changes} defaults={resolve(ofShop)} sources={sources}
-          groups={['time', 'end', 'comments', 'customer', 'access', 'page', 'states', 'message']} />
+          groups={['light', 'time', 'end', 'comments', 'customer', 'access', 'page', 'states', 'message']} />
         <details className="card">
           <summary>Delete this lamp type</summary>
           <ActionForm action={removeProduct}>
