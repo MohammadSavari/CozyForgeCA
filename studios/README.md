@@ -1,0 +1,37 @@
+# Design pages
+
+Each design page is an ordinary web page in a folder here. The site shows it inside the order and does the rest: versions, the glowing picture for the customer, the laser files and the approval.
+
+## Add one
+
+1. Copy `_template/` to a new folder, such as `quote/`.
+2. Add it to the list in [index.ts](index.ts). `options` are the fields each lamp type can give a starting value.
+3. Change the form in `index.html`, and `draw` in `page.js`, which turns the fields into an SVG.
+4. Run `npm run dev`, open an order and choose the new page.
+5. On the site, open **Lamp types** and add a lamp type that uses it.
+
+Never change a `slug` once it is used, because saved designs refer to it.
+
+## Rules for the drawing
+
+- One unit is one millimetre: `width="150mm"` with `viewBox="0 0 150 ..."`.
+- **Engraving:** filled shapes, lines or text. Never black (the Epilog driver cannot map it) and never red.
+- **Cut:** `fill="none" stroke="#ff0000" stroke-width="0.0254"`.
+- Only the fonts in [../fonts/fonts.json](../fonts/fonts.json).
+- Write colours, strokes and fonts as attributes, not as styles or classes.
+
+The server converts text and lines to shapes and refuses a file that breaks a rule.
+
+## Without the simple form
+
+A page may be anything, such as `map-sky/`. It only has to set `window.Studio`:
+
+| Function | Does |
+|---|---|
+| `ready` | A promise: the page has loaded |
+| `begin(options, wishes)` | Starts a new design from the lamp type's options and what the customer wrote |
+| `getState()` | Returns everything needed to open the design again, as plain data |
+| `setState(state)` | Opens a saved design |
+| `exportDesign()` | Returns `{ svg, widthMm, heightMm, texts, mirrored, warning }`, or a promise of it |
+
+Scripts must be in their own files, because the site does not allow scripts inside a page.

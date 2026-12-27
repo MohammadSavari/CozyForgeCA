@@ -1,0 +1,129 @@
+/* eslint-disable @next/next/no-img-element -- private pictures, which the image optimizer must not keep */
+import { approve, extend, undo, write } from '@/app/design/actions';
+import { ActionForm } from '@/components/action-form';
+import { Countdown } from '@/components/countdown';
+import { LocalText } from '@/components/local-text';
+import { db } from '@/lib/db';
+import { changesAsked, currentDesign, orderSettings, readComments, readDesigns, readOrder, type Design } from '@/lib/orders';
+import { isOpen, mayAskChange, mayExtend, undoUntil } from '@/lib/rules';
+import { durationText, fill } from '@/lib/settings';
+import { sizeText, stateText } from '@/lib/wording';
+
+const Picture = ({ design, name }: { design: Design; name: string }) => (
+  <a href={`/files/${design.id}/preview`} target="_blank" rel="noopener">
+    <img src={`/files/${design.id}/preview`} alt={name} />
+  </a>
+);
+
+// What a customer sees. With "draft", the owner looks at it before sending: the buttons do nothing.
+export async function CustomerView({ orderId, draft }: { orderId: string; draft?: Design }) {
+  const [order, s, designs, comments, asked] = [
+    (await readOrder(db(), orderId))!, await orderSettings(db(), orderId), await readDesigns(db(), orderId),
+    await readComments(db(), orderId), await changesAsked(db(), orderId),
+  ];
+  const now = new Date();
+  const design = draft ?? currentDesign(designs);
+  const name = order.customerName;
+  const title = fill(s.title, { name });
+  if (!design?.review) {
+    return <section className="card"><h1>{title}</h1><p className="pre">{s.nothingYet}</p></section>;
+  }
+
+  const v = design.review;
+  const only = draft !== undefined;
+  const open = isOpen(v);
+  const change = mayAskChange(v, asked);
+  const older = v.rules.showOld ? designs.filter(d => d.number !== null && d.number < design.number!) : [];
+  const undoEnd = order.step === null ? undoUntil(v) : null;
+  const times = { deadline: v.deadline?.toISOString() ?? null, decided: v.decidedAt?.toISOString() ?? null };
+  const size = sizeText(design.widthMm, design.heightMm);
+  const id = <input type="hidden" name="design" value={design.id} />;
+  const mayWrite = v.decision !== 'approved' || v.rules.lateComments;
+
+  return (
+    <>
+      <h1>{title}</h1>
+      {open && <p className="pre">{s.intro}</p>}
+      <section className="card">
+        <p className="status" role="status"><LocalText text={stateText(s, v)} times={times} zone={v.rules.zone} /></p>
+        {v.decision === null && v.deadline && v.deadline > now && <p><Countdown key={v.deadline.getTime()} ms={v.deadline.getTime() - now.getTime()} /></p>}
+        {undoEnd && undoEnd > now && (
+          <ActionForm action={undo} disabled={only}>{id}<button className="button" type="submit">{s.undoButton}</button></ActionForm>
+        )}
+      </section>
+
+      <figure className="stage"><Picture design={design} name={title} /></figure>
+      {(design.message || size || design.texts.length > 0) && (
+        <section className="card">
+          {design.message && <p className="pre">{design.message}</p>}
+          {size && <p>{fill(s.sizeLabel, { size })}</p>}
+          {design.texts.length > 0 && (
+            <>
+              <h2>{s.textsLabel}</h2>
+              <ul className="texts">{design.texts.map((t, i) => <li key={i} dir="auto">{t}</li>)}</ul>
+            </>
+          )}
+        </section>
+      )}
+
+      {open && (
+        <section className="card">
+          <ActionForm action={approve} disabled={only}>
+            {id}
+            {v.rules.checklist.map(line => (
+              <label className="tick" key={line}><input type="checkbox" name="tick" required /> <span>{line}</span></label>
+            ))}
+            <button className="button primary" type="submit">{s.approveButton}</button>
+          </ActionForm>
+          {mayExtend(v) && (
+            <ActionForm action={extend} disabled={only}>{id}<button className="button" type="submit">{fill(s.extendButton, { extra: durationText(v.rules.extendBy) })}</button></ActionForm>
+          )}
+        </section>
+      )}
+
+      {(comments.length > 0 || mayWrite) && (
+        <section className="card">
+          <h2>{s.commentsTitle}</h2>
+          {comments.length > 0 && (
+            <ul className="comments">
+              {comments.map(c => (
+                <li key={c.id} className={c.author === 'customer' ? 'mine' : undefined}>
+                  <p className="muted">{c.author === 'customer' ? name : s.shopName} · <LocalText text="{at}" times={{ at: c.createdAt.toISOString() }} zone={v.rules.zone} /></p>
+                  <p className="pre" dir="auto">{c.body}</p>
+                </li>
+              ))}
+            </ul>
+          )}
+          {mayWrite && (
+            <ActionForm action={write} clear disabled={only}>
+              {id}
+              <label>{s.commentLabel}<textarea name="body" required maxLength={4000} /></label>
+              <div className="row">
+                {change !== 'no' && <button className="button" type="submit" name="kind" value="change">{s.changeButton}</button>}
+                <button className="button" type="submit" name="kind" value="comment">{s.commentButton}</button>
+              </div>
+              {open && <p className="muted">{explain(v.rules.changeEffect, v.rules.commentPauses, change)}</p>}
+            </ActionForm>
+          )}
+        </section>
+      )}
+
+      {older.length > 0 && (
+        <section className="card">
+          <h2>{s.versionsTitle}</h2>
+          <ul className="versions">
+            {older.map(d => <li key={d.id}><div className="stage"><Picture design={d} name={`Version ${d.number}`} /></div><p className="muted">Version {d.number}</p></li>)}
+          </ul>
+        </section>
+      )}
+      {!only && <form action="/sign-out" method="post"><button className="link" type="submit">{s.signOut}</button></form>}
+    </>
+  );
+}
+
+// Written from the rules themselves, so it is always true.
+function explain(effect: 'stop' | 'pause' | 'run', commentPauses: boolean, change: 'yes' | 'extra' | 'no') {
+  const asks = change === 'no' ? '' : { stop: 'Asking for a change stops the time until we send a new version. ', pause: 'Asking for a change pauses the time. ', run: 'Asking for a change does not stop the time. ' }[effect];
+  return asks + (commentPauses ? 'A comment pauses the time until we answer.' : 'A comment alone does not stop the time.')
+    + (change === 'extra' ? ' You have used all included changes, so this one is extra.' : '');
+}

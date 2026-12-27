@@ -1,0 +1,40 @@
+{
+  "name": "lamp-approvals",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.18"
+  },
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "test": "node --test \"tests/*.test.*\"",
+    "test:files": "python python/test_jobs.py",
+    "lint": "eslint .",
+    "typecheck": "next typegen && tsc --noEmit",
+    "migrate": "node --env-file-if-exists=.env db/migrate.mts",
+    "backup": "node --env-file-if-exists=.env db/backup.mts",
+    "restore": "node --env-file-if-exists=.env db/restore.mts",
+    "etsy-sync": "node --env-file-if-exists=.env db/etsy-sync.mts"
+  },
+  "dependencies": {
+    "aws4fetch": "^1.0.20",
+    "next": "^16.5.3",
+    "pg": "^8.23.1",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "server-only": "^0.0.1"
+  },
+  "devDependencies": {
+    "@electric-sql/pglite": "^0.6.4",
+    "@types/node": "^26.6.12",
+    "@types/pg": "^8.23.1",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "eslint": "^9.39.5",
+    "eslint-config-next": "^16.5.3",
+    "typescript": "~6.0"
+  }
+}

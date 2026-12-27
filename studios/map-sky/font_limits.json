@@ -1,0 +1,100 @@
+{
+ "Great Vibes": {
+  "min": 8.9,
+  "why": "stroke",
+  "stroke": 0.017,
+  "gap": 0.026,
+  "cap": 0.982
+ },
+ "Allura": {
+  "min": 8.1,
+  "why": "stroke",
+  "stroke": 0.019,
+  "gap": 0.053,
+  "cap": 0.722
+ },
+ "Parisienne": {
+  "min": 8.6,
+  "why": "gap",
+  "stroke": 0.025,
+  "gap": 0.023,
+  "cap": 0.804
+ },
+ "Courgette": {
+  "min": 3.7,
+  "why": "eye",
+  "stroke": 0.056,
+  "gap": 0.131,
+  "cap": 0.764
+ },
+ "Kaushan Script": {
+  "min": 4.3,
+  "why": "stroke",
+  "stroke": 0.035,
+  "gap": 0.148,
+  "cap": 0.824
+ },
+ "Pacifico": {
+  "min": 3.3,
+  "why": "gap",
+  "stroke": 0.077,
+  "gap": 0.062,
+  "cap": 0.887
+ },
+ "Lobster": {
+  "min": 3.8,
+  "why": "eye",
+  "stroke": 0.052,
+  "gap": 0.077,
+  "cap": 0.751
+ },
+ "Amatic SC": {
+  "min": 3.7,
+  "why": "stroke",
+  "stroke": 0.041,
+  "gap": 0.077,
+  "cap": 0.773
+ },
+ "Crimson Text": {
+  "min": 4.4,
+  "why": "stroke",
+  "stroke": 0.035,
+  "gap": 0.131,
+  "cap": 0.651
+ },
+ "Gentium Book Plus": {
+  "min": 4.6,
+  "why": "eye",
+  "stroke": 0.048,
+  "gap": 0.126,
+  "cap": 0.616
+ },
+ "Amiri": {
+  "min": 5.1,
+  "why": "stroke",
+  "stroke": 0.03,
+  "gap": 0.139,
+  "cap": 0.653
+ },
+ "Lato": {
+  "min": 4.0,
+  "why": "eye",
+  "stroke": 0.056,
+  "gap": 0.2,
+  "cap": 0.718
+ },
+ "Poppins": {
+  "min": 4.1,
+  "why": "eye",
+  "stroke": 0.066,
+  "gap": 0.16,
+  "cap": 0.698
+ },
+ "Philosopher": {
+  "min": 4.3,
+  "why": "eye",
+  "stroke": 0.041,
+  "gap": 0.176,
+  "cap": 0.66
+ }
+}

@@ -1,0 +1,22 @@
+{
+  "Handwriting & script": {
+    "Great Vibes": "GreatVibes-Regular.ttf",
+    "Allura": "Allura-Regular.ttf",
+    "Parisienne": "Parisienne-Regular.ttf",
+    "Courgette": "Courgette-Regular.ttf",
+    "Kaushan Script": "KaushanScript-Regular.ttf",
+    "Pacifico": "Pacifico-Regular.ttf",
+    "Lobster": "Lobster-Regular.ttf",
+    "Amatic SC": "AmaticSC-Bold.ttf"
+  },
+  "Elegant": {
+    "Crimson Text": "CrimsonText-Regular.ttf",
+    "Gentium Book Plus": "GentiumBookPlus-Regular.ttf",
+    "Amiri": "Amiri-Regular.ttf"
+  },
+  "Modern": {
+    "Lato": "Lato-Regular.ttf",
+    "Poppins": "Poppins-Regular.ttf",
+    "Philosopher": "Philosopher-Regular.ttf"
+  }
+}

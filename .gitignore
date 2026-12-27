@@ -1,0 +1,21 @@
+# Secrets: never commit these
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Orders and designs kept on this computer (LOCAL_DATA), exports and backups
+/data/
+/backups/
+*.dump
+
+# Dependencies, build output, caches
+node_modules/
+.next/
+*.tsbuildinfo
+next-env.d.ts
+__pycache__/
+*.py[cod]
+/logs/
+*.log

@@ -1,0 +1,139 @@
+# CozyForgeCA
+
+Design previews and approvals for a small shop that engraves personalised, edge-lit acrylic lamps.
+
+The owner makes a design for each order. The customer enters a code, sees the design, and approves it or asks for a change. If there is no answer in time, the design is approved automatically.
+
+This is an independent project. The term "Etsy" is a trademark of Etsy, Inc. This application uses the Etsy API but is not endorsed or certified by Etsy.
+
+## How an order goes
+
+1. **Order:** add it by hand, or let Etsy sync add it.
+2. **Design:** choose a design page or upload files. Every save is a new version that can be opened again.
+3. **Send:** copy the ready-made message into Etsy, then press **I sent it**. The time starts then.
+4. **Customer:** opens the link or enters the code, then approves or asks for a change.
+5. **Laser:** the PDF of the approved version is marked ready. Print it at actual size.
+
+**The site sends no messages.** The owner copies them, and looks at the order list for news.
+
+## Settings
+
+Nothing here needs code. The most specific setting wins: **shop**, then **lamp type**, then **single order**.
+
+- Time limit, weekends, quiet hours, and what happens when time runs out
+- What comments and change requests do to the time
+- Checklist, extensions, undoing an approval, how long codes work
+- Shop name, logo, colours, every text, and the message to copy
+- Steps after approval, and lamp types with their starting values
+
+A design keeps the rules it was sent with. Later changes apply only to new versions, unless you choose **Apply to waiting designs**.
+
+## Try it on a computer
+
+You need Node 22.18 or newer, [Inkscape](https://inkscape.org) 1.4, and Python 3 with `numpy`, `opencv-python`, `contourpy`, `fonttools` and `pillow`.
+
+1. Copy `.env.example` to `.env`.
+2. Set `LOCAL_DATA=data`, `ADMIN_CODE`, `AUTH_SECRET` and `SITE_URL=http://localhost:3000`. If Python is not on the path, also set `PYTHON`.
+3. Run `npm install`, then `npm run dev`.
+4. Open http://localhost:3000/admin.
+
+With `LOCAL_DATA`, everything stays in that folder and neither Neon nor Backblaze is used.
+
+| Command | Does |
+|---|---|
+| `npm test` | Tests the rules, access, settings, backups and Etsy import |
+| `npm run test:files` | Tests the laser files. Needs Python and Inkscape |
+| `npm run lint`, `npm run typecheck`, `npm run build` | Check the code and build the site |
+| `npm run migrate` | Creates or updates the database tables |
+| `npm run backup`, `npm run restore` | Save the database; list or restore backups |
+| `npm run etsy-sync` | Adds new Etsy orders |
+
+## Put it online
+
+Menu names may change.
+
+### 1. Neon (database)
+
+1. Create a new project at [neon.com](https://neon.com), near the Railway region you will use.
+2. Copy both connection strings: pooled for `DATABASE_URL`, direct for `DATABASE_URL_DIRECT`.
+
+### 2. Backblaze B2 (pictures, laser files, backups)
+
+1. Create a bucket and set it to **Private**.
+2. Create an application key limited to that bucket, able to read and write. It is shown only once.
+
+### 3. Railway (website)
+
+1. Create a project from this GitHub repository. Railway uses the [Dockerfile](Dockerfile).
+2. Under **Variables**, add the ones marked **web** below.
+3. Set the pre-deploy command to `npm run migrate`.
+4. Generate a public domain, put it in `SITE_URL`, and deploy again.
+5. Add a second service from the same repository, named `backup`: start command `npm run backup`, cron schedule `0 8 * * *`, no domain.
+
+Laser files need memory for Inkscape. If saving a design fails while the rest works, look at the service's memory first.
+
+| Variable | Value | Services |
+|---|---|---|
+| `DATABASE_URL` | Neon pooled connection string | web |
+| `DATABASE_URL_DIRECT` | Neon direct connection string | web, backup, etsy-sync |
+| `ADMIN_CODE` | Your sign-in code, at least 16 random characters | web |
+| `AUTH_SECRET` | At least 32 random characters | web, etsy-sync |
+| `SITE_URL` | Such as `https://example.up.railway.app` | web |
+| `B2_ENDPOINT` | Such as `https://s3.<region>.backblazeb2.com` | web, backup |
+| `B2_BUCKET`, `B2_KEY_ID`, `B2_APPLICATION_KEY` | Bucket name and its key | web, backup |
+| `ETSY_API_KEY`, `ETSY_SHARED_SECRET` | From Etsy, see below | web, etsy-sync |
+
+**Keep a copy of `AUTH_SECRET` somewhere safe.** If it changes or is lost, everyone is signed out, every customer code stops working, and Etsy must be connected again.
+
+**This repository is public.** Secrets belong only in `.env`, which Git ignores, and in Railway. If one is ever committed, replace it at the service; deleting the file is not enough.
+
+### Restore a backup
+
+1. Create an empty database in Neon and put its direct connection string in `.env` as `RESTORE_DATABASE_URL`.
+2. Run `npm run restore` for the list, then `npm run restore -- <name>`.
+3. Check the data, then point both database variables at the new database.
+
+Backups older than 30 days are deleted after a new one is saved. They contain the database, not the pictures and laser files: those exist only in the bucket.
+
+## Connect Etsy
+
+1. Request an API key at [etsy.com/developers](https://www.etsy.com/developers).
+2. Use `<SITE_URL>/api/etsy/callback` as the callback address.
+3. Add both `ETSY_` variables, then choose **Connect** under **Settings**.
+4. For automatic sync, add a Railway service: start command `npm run etsy-sync`, cron schedule `*/15 * * * *`, no domain.
+
+The connection only reads. Paid orders are added once per item, and a lamp type can be linked to a listing.
+
+**Before the first customer, read Etsy's current Seller Policy** on contact outside Etsy. The customer page has no prices, payment or promotion, and the message says that replying on Etsy works too. Also mention the automatic approval in each listing.
+
+## Add a design page
+
+Copy a folder and add one entry to a list: see [studios/README.md](studios/README.md).
+
+## Files
+
+| Folder | Contents |
+|---|---|
+| `src/lib/rules.ts` | Everything about time and approval |
+| `src/lib/settings.ts` | Every setting, with its limits and starting value |
+| `studios/` | Design pages |
+| `python/` | Laser files, name lamp, street data |
+| `fonts/` | Fonts for screen and laser |
+| `db/` | Tables, backups, storage |
+
+## Privacy
+
+- A customer reaches only their own order, and only the picture, never the laser files.
+- Deleting an order deletes its files. Old database backups keep its details for up to 30 days.
+- Customer pages have no third-party scripts. The owner's map page loads map tiles from OpenStreetMap.
+
+## Credits
+
+- Streets: © [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors, ODbL
+- Cities: [GeoNames](https://www.geonames.org), CC BY 4.0
+- Coastlines: [Natural Earth](https://www.naturalearthdata.com), public domain
+- Stars and constellation lines: `studios/map-sky/sky.json`. Its source is not recorded yet
+- Map view: [Leaflet](https://leafletjs.com), BSD 2-Clause
+- Fonts and emoji shapes: SIL Open Font License, see the `OFL` files in `fonts/`
+
+There is no licence for the code yet, so others may read it but not reuse it.

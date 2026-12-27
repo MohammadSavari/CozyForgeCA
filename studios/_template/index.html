@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>New design page</title>
+<link rel="stylesheet" href="/studio/fonts.css">
+<link rel="stylesheet" href="../shared/form.css">
+</head>
+<body>
+<main>
+  <div id="picture"></div>
+  <form id="form">
+    <p id="said" role="status"></p>
+    <!-- Every field with a name is saved with the design. -->
+    <label>Text<input name="text" maxlength="40" value="Hello" required></label>
+    <label>Font<select name="font" data-fonts="Lato"></select></label>
+    <div class="two">
+      <label>Width (mm)<input name="width" type="number" min="50" max="600" value="150"></label>
+      <label>Height (mm)<input name="height" type="number" min="50" max="600" value="100"></label>
+    </div>
+  </form>
+</main>
+<script src="../shared/form.js"></script>
+<script src="page.js"></script>
+</body>
+</html>

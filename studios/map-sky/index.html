@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Map and sky</title>
+<link rel="stylesheet" href="leaflet.css">
+<link rel="stylesheet" href="/studio/fonts.css">
+<style>
+  #pick { height:360px; border:1px solid var(--line); border-radius:10px; z-index:0; color:#222; cursor:crosshair; }
+  #pick .heartpin { cursor:grab; filter:drop-shadow(0 2px 2px rgba(0,0,0,.45)); }
+  :root { --bg:#0d1017; --panel:#161b26; --panel2:#1d2433; --line:#2a3347; --fg:#e6ebf5; --mut:#93a0ba; --acc:#7aa7ff; --acc2:#f0b45a; }
+  * { box-sizing: border-box; }
+  html,body { margin:0; background:var(--bg); color:var(--fg); font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif; -webkit-text-size-adjust:100%; }
+  header { padding:14px 16px 6px; max-width:1180px; margin:0 auto; }
+  header h1 { font-size:20px; margin:0; letter-spacing:.2px; }
+  header p { margin:2px 0 0; color:var(--mut); font-size:13px; }
+  main { max-width:1180px; margin:0 auto; padding:8px 12px 40px; display:grid; gap:14px; grid-template-columns:1fr; }
+  @media (min-width: 940px) { main { grid-template-columns: minmax(0,1.05fr) minmax(360px,.95fr); align-items:start; } #stage { position:sticky; top:10px; } }
+  #stage { background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:10px; }
+  #chart { width:100%; max-width:640px; margin:0 auto; aspect-ratio:1/1; border-radius:10px; overflow:hidden; background:#000; }
+  #chart.light { background:#e9e9e9; }
+  #chart svg { width:100%; height:100%; display:block; }
+  #info { margin:10px 4px 2px; color:var(--mut); font-size:13px; }
+  #info b { color:var(--fg); font-weight:600; }
+  #loading { padding:60px 10px; text-align:center; color:var(--mut); }
+  details { background:var(--panel); border:1px solid var(--line); border-radius:14px; margin-bottom:10px; }
+  details > summary { cursor:pointer; padding:12px 14px; font-weight:600; list-style:none; display:flex; justify-content:space-between; align-items:center; }
+  details > summary::-webkit-details-marker { display:none; }
+  details > summary::after { content:"+"; color:var(--mut); font-size:18px; }
+  details[open] > summary::after { content:"–"; }
+  .body { padding:2px 14px 14px; display:grid; gap:10px; }
+  label.f { display:grid; gap:4px; font-size:12px; color:var(--mut); text-transform:uppercase; letter-spacing:.6px; }
+  input[type=text], input[type=number], input[type=date], input[type=time], select {
+    width:100%; background:var(--panel2); color:var(--fg); border:1px solid var(--line); border-radius:9px; padding:10px 11px; font:inherit; text-transform:none; letter-spacing:0; min-height:42px; }
+  input:focus, select:focus { outline:2px solid var(--acc); outline-offset:1px; }
+  .row { display:grid; gap:10px; grid-template-columns:1fr 1fr; }
+  .row3 { display:grid; gap:10px; grid-template-columns:1fr 1fr 1fr; }
+  .hint { font-size:12px; color:var(--mut); }
+  .chips { display:grid; grid-template-columns:repeat(auto-fit,minmax(104px,1fr)); gap:8px; }
+  .chips input { position:absolute; opacity:0; pointer-events:none; }
+  .chips label { display:block; text-align:center; padding:10px 6px; border:1px solid var(--line); background:var(--panel2); border-radius:10px; cursor:pointer; font-size:14px; }
+  .chips input:checked + label { border-color:var(--acc); background:#22304d; color:#fff; box-shadow:0 0 0 1px var(--acc) inset; }
+  .chips input:focus-visible + label { outline:2px solid var(--acc); }
+  .sw { display:block; height:6px; border-radius:3px; margin:0 auto 6px; width:46px; }
+  .checks { display:grid; grid-template-columns:1fr 1fr; gap:6px 12px; }
+  .checks label { display:flex; gap:8px; align-items:center; font-size:14px; min-height:34px; cursor:pointer; }
+  .checks input { width:18px; height:18px; accent-color:var(--acc); }
+  input[type=range] { width:100%; accent-color:var(--acc); }
+  .rng { display:grid; gap:2px; font-size:13px; }
+  .rng span { display:flex; justify-content:space-between; color:var(--mut); }
+  .turn { display:grid; grid-template-columns:minmax(0,1fr) 92px auto; gap:8px; align-items:center; }
+  .btns { display:flex; flex-wrap:wrap; gap:8px; }
+  button { background:var(--acc); color:#08111f; border:0; border-radius:10px; padding:11px 16px; font:inherit; font-weight:600; cursor:pointer; min-height:44px; }
+  button.sec { background:var(--panel2); color:var(--fg); border:1px solid var(--line); }
+  button:disabled { opacity:.5; cursor:default; }
+  #status { font-size:13px; color:var(--acc2); min-height:18px; }
+  #svgtext { width:100%; height:110px; font:11px monospace; background:var(--panel2); color:var(--fg); border:1px solid var(--line); border-radius:9px; display:none; }
+  .note { background:#1a2133; border:1px solid var(--line); border-radius:10px; padding:10px 12px; font-size:13px; color:var(--mut); }
+  .note b { color:var(--fg); }
+  .hide, body.map .skyOnly, body:not(.map) .mapOnly { display:none !important; }
+  #emoTabs { display:flex; flex-wrap:wrap; gap:6px; margin-bottom:8px; }
+  #emoTabs button, #emoKeys button { background:var(--panel2); color:var(--fg); border:1px solid var(--line); cursor:pointer; }
+  #emoTabs button { padding:6px 10px; font-size:13px; } #emoTabs button.on { border-color:var(--acc); }
+  #emoKeys { display:grid; grid-template-columns:repeat(auto-fill,minmax(44px,1fr)); gap:6px; }
+  #emoKeys button { padding:6px; height:44px; } #emoKeys svg { width:100%; height:100%; fill:currentColor; display:block; }
+  .frow { display:grid; grid-template-columns:86px minmax(0,1.3fr) minmax(0,1fr) 92px; gap:8px; align-items:center; font-size:13px; }
+  .frow b { font-weight:600; } .frow output { text-align:right; color:var(--mut); font-variant-numeric:tabular-nums; }
+  @media (max-width:520px) { .frow { grid-template-columns:1fr 1fr; } }
+  .grp { display:grid; gap:10px; }
+  #cityList { border:1px solid var(--line); border-radius:10px; overflow:hidden; max-height:320px; overflow-y:auto; }
+  #cityList button { display:block; width:100%; text-align:left; border-radius:0; background:var(--panel2); color:var(--fg); border:0; border-bottom:1px solid var(--line); padding:9px 11px; font-weight:400; }
+  #cityList button.on, #cityList button:hover { background:var(--line); }
+  #cityList small { color:var(--mut); }
+  #chart.panel { aspect-ratio:auto; max-width:480px; border-radius:4px; }
+  #chart.panel svg { display:block; width:100%; height:auto; }
+</style>
+</head>
+<body class="map">
+<main>
+  <div id="stage">
+    <div id="chart"><div id="loading">Loading star catalog…</div></div>
+    <div id="info"></div>
+  </div>
+
+  <div id="controls">
+    <details open class="hide">
+      <summary>What to engrave</summary>
+      <div class="body">
+        <div class="chips">
+          <span><input type="radio" name="art" id="art-sky" value="sky"><label for="art-sky">✦ Night sky</label></span>
+          <span><input type="radio" name="art" id="art-map" value="map" checked><label for="art-map">♥ Street map with a heart pin</label></span>
+        </div>
+      </div>
+    </details>
+
+    <details open>
+      <summary>Place &amp; time</summary>
+      <div class="body">
+        <div class="mapOnly grp">
+          <div class="btns"><button class="sec" id="tab0" type="button">Place 1</button><button class="sec" id="tab1" type="button">+ Add a second place</button><button class="sec hide" id="drop2" type="button">Remove place 2</button></div>
+          <div class="hint" id="tabMsg"></div>
+        </div>
+        <label class="f">Find a city
+          <input type="text" id="place" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="cityList" placeholder="Start typing, e.g. Ottawa or Paris, Texas">
+        </label>
+        <div id="cityList" class="hide" role="listbox"></div>
+        <label class="f">Or paste a Google Maps link or coordinates
+          <input type="text" id="gmap" autocomplete="off" placeholder="https://maps.app.goo.gl/…  or  45.4236, -75.7009">
+        </label>
+        <div class="hint" id="gmapMsg" role="status"></div>
+        <div id="pick" role="application" aria-label="Map: click to put the pin"></div>
+        <div class="hint">Drag the map to move around, scroll or use + and − to zoom. <b>Click to put the pin</b>, or drag the pin.<span class="mapOnly"> The outline is the area that is engraved.</span></div>
+        <div class="btns"><button class="sec" id="pickBack" type="button">Back to the pin</button><button class="sec" id="mapOpen" type="button">Search in Google Maps ↗</button></div>
+        <div class="row">
+          <label class="f">Latitude (° N+)<input type="number" id="lat" step="0.0001" min="-90" max="90"></label>
+          <label class="f">Longitude (° E+)<input type="number" id="lon" step="0.0001" min="-180" max="180"></label>
+        </div>
+        <div class="hint" id="near"></div>
+        <label class="f">Place name on the chart (anything you like)
+          <input type="text" id="pname" maxlength="60" placeholder="e.g. Where we met">
+        </label>
+        <div class="checks" style="grid-template-columns:1fr"><label><input type="checkbox" id="pcaps" checked>Capital letters (off = exactly as typed)</label></div>
+        <div class="row">
+          <label class="f">Date<input type="date" id="date" min="1000-01-01" max="3000-12-31"></label>
+          <label class="f skyOnly">Local time<input type="time" id="time"></label>
+        </div>
+        <div class="row skyOnly">
+          <label class="f">Time zone
+            <select id="tzmode"><option value="auto">Automatic (from the location)</option><option value="manual">Manual UTC offset</option></select>
+          </label>
+          <label class="f">UTC offset (hours)<input type="number" id="tzoff" step="0.25" min="-12" max="14" value="0"></label>
+        </div>
+        <div class="btns skyOnly"><button class="sec" id="now" type="button">Use current date &amp; time</button></div>
+        <div class="hint skyOnly" id="tzinfo"></div>
+        <div class="hint">The artwork is made from the latitude and longitude. The name is only text. Cities: GeoNames (CC BY 4.0).</div>
+      </div>
+    </details>
+
+    <details open class="mapOnly">
+      <summary>Street map</summary>
+      <div class="body">
+        <div class="chips">
+          <span><input type="radio" name="mshape" id="ms-circle" value="circle" checked><label for="ms-circle">● Circle</label></span>
+          <span><input type="radio" name="mshape" id="ms-square" value="square"><label for="ms-square">■ Square</label></span>
+          <span><input type="radio" name="mshape" id="ms-heart" value="heart"><label for="ms-heart">♥ Heart</label></span>
+          <span><input type="radio" name="mshape" id="ms-rhombus" value="rhombus"><label for="ms-rhombus">◆ Rhombus</label></span>
+        </div>
+        <div class="rng" id="mturnRow0"><span><em id="mturnl0">Turn the map</em><b id="mturnv0"></b></span>
+          <div class="turn"><input type="range" id="mturn" min="-180" max="180" step="1" value="0" aria-label="Turn the map, degrees clockwise"><input type="number" id="mdeg0" min="-180" max="180" step="0.1" value="0" aria-label="Turn the map: angle in degrees, one decimal"><button class="sec" id="mnup0" type="button">North up</button></div></div>
+        <div class="rng hide" id="mturnRow1"><span><em id="mturnl1">Turn map 2</em><b id="mturnv1"></b></span>
+          <div class="turn"><input type="range" id="mturn1" min="-180" max="180" step="1" value="0" aria-label="Turn map 2, degrees clockwise"><input type="number" id="mdeg1" min="-180" max="180" step="0.1" value="0" aria-label="Turn map 2: angle in degrees, one decimal"><button class="sec" id="mnup1" type="button">North up</button></div></div>
+        <label class="f">North mark (N and arrow)
+          <select id="mnorth"><optgroup label="Stays in one place, only the arrow turns"><option value="0">Top</option><option value="45" selected>Top right</option><option value="90">Right</option><option value="135">Bottom right</option><option value="180">Bottom</option><option value="225">Bottom left</option><option value="270">Left</option><option value="315">Top left</option></optgroup><option value="follow">Moves around the edge to where north is</option><option value="off">Do not show</option></select>
+        </label>
+        <div class="row">
+          <label class="f">Area shown
+            <select id="mrad"><option value="500">0.5 km around the pin</option><option value="750">0.75 km</option><option value="1000">1 km</option><option value="1500" selected>1.5 km</option><option value="2000">2 km</option><option value="3000">3 km</option><option value="5000">5 km (no small streets)</option><option value="8000">8 km (no small streets)</option><option value="12000">12 km (main roads only)</option></select>
+          </label>
+          <label class="f">Water
+            <select id="mwater"><option value="lines" selected>Filled with fine lines</option><option value="outline">Shore line only</option><option value="none">Do not show</option></select>
+          </label>
+        </div>
+        <label class="f">Map projection
+          <select id="mproj"><option value="equidistant" selected>True distances from the middle (azimuthal equidistant)</option><option value="globe">Globe seen from space (orthographic)</option><option value="mercator">Like Google Maps (Mercator)</option><option value="equalarea">True sizes of the countries (Lambert equal-area)</option><option value="stereographic">True shapes (stereographic)</option></select>
+        </label>
+        <div class="hint" id="mprojMsg"></div>
+        <div class="rng hide" id="mzoomRow"><span><em>Zoom of the shared map</em><b id="mzoomv"></b></span>
+          <div class="turn"><input type="range" id="mzoom" min="25" max="130" step="5" value="100" aria-label="Zoom of the shared map, percent"><button class="sec" id="mzoomOut" type="button" aria-label="Zoom out">− Out</button><button class="sec" id="mzoomIn" type="button" aria-label="Zoom in">+ In</button></div></div>
+        <label class="f">Pin
+          <select id="mpin"><option value="pin" selected>Map pin with an emoji inside</option><option value="classic">Map pin with a round hole</option><option value="emoji">Emoji alone, standing on the place</option><option value="heart">Heart, its point on the place</option><option value="heart2">Heart with a small heart inside</option><option value="none">No pin</option></select>
+        </label>
+        <div id="twoOpts" class="grp">
+          <label class="f">Pin of place 2
+            <select id="mpin2"><option value="pin">Map pin with an emoji inside</option><option value="classic">Map pin with a round hole</option><option value="emoji">Emoji alone, standing on the place</option><option value="heart">Heart, its point on the place</option><option value="heart2" selected>Heart with a small heart inside</option><option value="none">No pin</option></select>
+          </label>
+          <label class="f">Two places
+            <select id="mtwo"><option value="auto" selected>Automatic: one map if they are close, otherwise two</option><option value="one">Same map, however far apart</option><option value="two">Two maps</option></select>
+          </label>
+          <div class="checks" style="grid-template-columns:1fr"><label><input type="checkbox" id="mkm" checked>Distance in the place text</label></div>
+          <div class="hint" id="twoMsg"></div>
+          <div class="row">
+            <label class="f">Line between the places
+              <select id="mlk"><option value="loops" selected>Two loops</option><option value="loop">One loop</option><option value="heart">Draws a heart half way</option><option value="wave">Waves</option><option value="s">S curve</option><option value="arc">Arc</option><option value="straight">Straight</option><option value="none">No line</option></select>
+            </label>
+            <label class="f">Drawn as
+              <select id="mls"><option value="dash" selected>Dashes</option><option value="dot">Dots</option><option value="dashdot">Dash and dot</option><option value="solid">Solid line</option><option value="hearts">Small hearts</option></select>
+            </label>
+          </div>
+          <label class="f">In the middle of the line
+            <select id="mlm"><option value="none" selected>Nothing</option><option value="heart">Heart</option><option value="plane">Airplane, flying from place 1 to place 2</option></select>
+          </label>
+          <div class="rng"><span><em>Line thickness</em><b id="mlwv"></b></span><input type="range" id="mlw" min="0.4" max="1.6" step="0.1" value="0.8" aria-label="Thickness of the line between the places, mm"></div>
+          <div class="checks" style="grid-template-columns:1fr"><label><input type="checkbox" id="mlf">Bend the line to the other side</label></div>
+        </div>
+        <div id="pinEmoRow" class="grp">
+          <div class="btns"><button class="sec" id="pinEmoBtn" type="button"></button><button class="sec" id="pinEmoBtn2" type="button"></button><button class="sec" id="pinEmo0" type="button">Back to the heart</button></div>
+          <div class="hint" id="pinEmoMsg" role="status"></div>
+          <div id="pinEmoSlot"></div>
+        </div>
+        <div class="rng"><span><em>Pin size</em><b id="mpinsv"></b></span><input type="range" id="mpins" min="6" max="24" step="0.5" value="14" aria-label="Pin size"></div>
+        <div class="rng"><span><em>Street line width</em><b id="mwidthv"></b></span><input type="range" id="mwidth" min="50" max="180" step="5" value="100" aria-label="Street line width"></div>
+        <div class="checks">
+          <label><input type="checkbox" id="msmall" checked>Small streets</label>
+          <label><input type="checkbox" id="mparks">Parks (dots)</label>
+          <label><input type="checkbox" id="mrail">Railways (dashes)</label>
+          <label><input type="checkbox" id="mdate">Date in the place text</label>
+        </div>
+        <div class="hint">The point of the pin is exactly on the coordinates above. Map data © OpenStreetMap contributors (openstreetmap.org/copyright): name them on the card or listing that goes with the lamp.</div>
+      </div>
+    </details>
+
+    <details open class="skyOnly">
+      <summary>Style &amp; view</summary>
+      <div class="body">
+        <div class="chips hide" id="styles">
+          <span><input type="radio" name="style" id="st-classic" value="classic"><label for="st-classic"><i class="sw" style="background:#c9a96a"></i>Classic atlas</label></span>
+          <span><input type="radio" name="style" id="st-technical" value="technical"><label for="st-technical"><i class="sw" style="background:#2f6ea8"></i>Technical</label></span>
+          <span><input type="radio" name="style" id="st-night" value="night"><label for="st-night"><i class="sw" style="background:#0a0f26;border:1px solid #445"></i>Night sky</label></span>
+          <span><input type="radio" name="style" id="st-minimal" value="minimal"><label for="st-minimal"><i class="sw" style="background:#fff"></i>Minimal</label></span>
+          <span><input type="radio" name="style" id="st-laser" value="laser" checked><label for="st-laser"><i class="sw" style="background:linear-gradient(90deg,#000 80%,#f00 80%)"></i>Laser engrave</label></span>
+        </div>
+        <div class="row">
+          <label class="f">View
+            <select id="mode">
+              <option value="local">Local sky: what you see looking up</option>
+              <option value="polar">Polar chart: centred on the celestial pole</option>
+            </select>
+          </label>
+          <label class="f">Projection
+            <select id="proj">
+              <option value="stereo">Stereographic (classic)</option>
+              <option value="equidistant">Equidistant (even spacing)</option>
+              <option value="equalarea">Equal-area (true densities)</option>
+            </select>
+          </label>
+        </div>
+        <label class="f" id="limitWrap">Polar chart extends to
+          <select id="limit">
+            <option value="90">The celestial equator (hemisphere)</option>
+            <option value="105">15° past the equator</option>
+            <option value="120" selected>30° past the equator</option>
+            <option value="135">45° past the equator</option>
+            <option value="150">60° past the equator</option>
+          </select>
+        </label>
+        <div class="checks" style="grid-template-columns:1fr"><label><input type="checkbox" data-l="pole">Highlight Polaris with rays &amp; rings around the pole</label></div>
+        <div class="hint" id="styleHint"></div>
+      </div>
+    </details>
+
+    <details>
+      <summary>Layers &amp; detail</summary>
+      <div class="body">
+        <div class="checks" id="layers">
+          <label class="skyOnly"><input type="checkbox" data-l="stars">Stars</label>
+          <label class="skyOnly"><input type="checkbox" data-l="lines">Constellation lines</label>
+          <label class="skyOnly"><input type="checkbox" data-l="conNames">Constellation names</label>
+          <label class="skyOnly"><input type="checkbox" data-l="starNames">Star names</label>
+          <label class="skyOnly"><input type="checkbox" data-l="mw">Milky Way</label>
+          <label class="skyOnly"><input type="checkbox" data-l="bodies">Sun, Moon, planets</label>
+          <label class="skyOnly"><input type="checkbox" data-l="altaz">Altitude/azimuth grid</label>
+          <label class="skyOnly"><input type="checkbox" data-l="radec">RA/Dec grid (J2000)</label>
+          <label class="skyOnly"><input type="checkbox" data-l="ecliptic">Ecliptic</label>
+          <label class="skyOnly"><input type="checkbox" data-l="equator">Celestial equator</label>
+          <label class="skyOnly"><input type="checkbox" data-l="bounds">Constellation borders</label>
+          <label><input type="checkbox" data-l="ring">Ring<span class="skyOnly"> &amp; compass</span></label>
+          <label><input type="checkbox" data-l="caption">Caption on rim</label>
+        </div>
+        <div class="rng skyOnly"><span><em>Faintest star shown</em><b id="maglimv">6.0</b></span><input type="range" id="maglim" min="2.5" max="6" step="0.1" value="6"></div>
+        <div class="rng skyOnly"><span><em>Star names down to magnitude</em><b id="snmv">2.5</b></span><input type="range" id="snm" min="0.5" max="3.4" step="0.1" value="2.5"></div>
+        <label class="f">Caption text (blank = automatic)<input type="text" id="caption" maxlength="90" placeholder="e.g. WHERE WE MET · 29 AUG 1999"></label>
+        <div class="hint skyOnly">The altitude/azimuth grid only applies to the local-sky view. The Polaris option is under Style &amp; view.</div>
+      </div>
+    </details>
+
+    <details id="laserBox" open>
+      <summary>Shape and texts</summary>
+      <div class="body">
+        <label class="f">Shape
+          <select id="shape"><option value="panel" selected>Rectangular acrylic sheet</option><option value="disc">Round disc</option></select>
+        </label>
+        <div id="panelOpts" class="grp">
+          <div class="row3">
+            <label class="f">Width (mm)<input type="number" id="pw" min="50" max="600" value="150"></label>
+            <label class="f">Height (mm)<input type="number" id="ph" min="50" max="600" value="200"></label>
+            <label class="f">Map (mm)<input type="number" id="pmap" min="20" max="600" value="138"></label>
+          </div>
+        </div>
+        <div id="discOpts" class="grp">
+          <div class="row3">
+            <label class="f">Disc diameter (mm)<input type="number" id="diam" min="30" max="600" step="1" value="140"></label>
+            <label class="f">Tab width (mm)<input type="number" id="tabw" min="10" max="300" step="0.5" value="70"></label>
+            <label class="f">Tab depth (mm)<input type="number" id="tabh" min="3" max="60" step="0.5" value="16"></label>
+          </div>
+          <div class="checks" style="grid-template-columns:1fr"><label><input type="checkbox" id="tab" checked>Add the tab for the LED stand</label></div>
+          <div class="hint" id="discInfo"></div>
+          <div class="hint">Choose where each text goes. The map resizes to fit.</div>
+          <div class="row3">
+            <label class="f">Message<select id="dpos1"><option value="top" selected>Top edge, curved</option><option value="bottom">Bottom edge, curved</option><option value="ring">Anywhere on the edge</option><option value="below">Below the map, straight</option><option value="neck">On the neck, above the stand</option></select></label>
+            <label class="f">Second line<select id="dpos2"><option value="top">Top edge, curved</option><option value="bottom" selected>Bottom edge, curved</option><option value="ring">Anywhere on the edge</option><option value="below">Below the map, straight</option><option value="neck">On the neck, above the stand</option></select></label>
+            <label class="f">Place &amp; date<select id="dpos3"><option value="top">Top edge, curved</option><option value="bottom" selected>Bottom edge, curved</option><option value="ring">Anywhere on the edge</option><option value="below">Below the map, straight</option><option value="neck">On the neck, above the stand</option><option value="off">Do not show</option></select></label>
+          </div>
+        </div>
+        <div id="ringOpts" class="grp">
+          <div class="rng" id="dang1w"><span><em>Message: place on the edge</em><b id="dang1v"></b></span><input type="range" id="dang1" min="0" max="359" step="1" value="315" aria-label="Message: angle on the edge, clockwise from the top"></div>
+          <div class="rng" id="dang2w"><span><em>Second line: place on the edge</em><b id="dang2v"></b></span><input type="range" id="dang2" min="0" max="359" step="1" value="45" aria-label="Second line: angle on the edge, clockwise from the top"></div>
+          <div class="rng" id="dang3w"><span><em>Place and date: place on the edge</em><b id="dang3v"></b></span><input type="range" id="dang3" min="0" max="359" step="1" value="180" aria-label="Place and date: angle on the edge, clockwise from the top"></div>
+        </div>
+        <div id="msgOpts" class="grp">
+          <label class="f">Message<input type="text" id="ptitle" maxlength="60" placeholder="e.g. two names"></label>
+          <label class="f">Second line<input type="text" id="pline2" maxlength="90" placeholder="e.g. The night we met"></label>
+        </div>
+        <div class="grp">
+          <div class="btns"><button id="emoBtn" class="sec" type="button" aria-expanded="false">☺ Emoji keyboard</button></div>
+          <div id="emoSlot"><div id="emoBox" class="hide">
+            <div id="emoTabs"></div><div id="emoKeys"></div>
+            <div class="hint"><span id="emoWhere"></span> Shown exactly as engraved: one colour, no shading.</div>
+          </div></div>
+          <div id="emoWarn" class="hint" role="status"></div>
+          <div id="fontOpts" class="grp">
+            <div class="hint">Font and size of each message. If a size stops growing, there is no more room for it.</div>
+            <div class="frow"><b>Message</b><select id="pfont" aria-label="Message font"></select><input type="range" id="psize" min="50" max="250" step="5" value="100" aria-label="Message size"><output id="psizev"></output></div>
+            <div class="frow"><b>Second line</b><select id="pfont2" aria-label="Second line font"></select><input type="range" id="psize2" min="50" max="250" step="5" value="100" aria-label="Second line size"><output id="psize2v"></output></div>
+            <div class="checks" style="grid-template-columns:1fr"><label><input type="checkbox" id="readable" checked>Keep every text readable (never below the smallest size for its font)</label></div>
+            <div id="readMsg" class="hint" role="status"></div>
+            <div class="btns"><button id="fontReset" class="sec" type="button">Reset fonts and sizes</button></div>
+          </div>
+          <div class="checks" style="grid-template-columns:1fr">
+            <label id="pcutL"><input type="checkbox" id="pcut">Add the laser cut outline (leave off if the sheet is already cut to size)</label>
+            <label><input type="checkbox" id="pfinished" checked>Preview as the finished piece (off = laser colours)</label>
+          </div>
+                              <div class="note"><b>Colours:</b> green = sky or street map, blue = message and pin, red = cut. Print the PDF at actual size.</div>
+        </div>
+        <div class="checks" style="grid-template-columns:1fr"><label><input type="checkbox" id="mirror">Mirror horizontally (for engraving the back face)</label></div>
+      </div>
+    </details>
+
+    <div id="status" role="status"></div>
+  </div>
+</main>
+
+<script src="leaflet.js"></script>
+<script src="map.js"></script>
+<script src="engine.js"></script>
+<script src="studio.js"></script>
+</body>
+</html>
