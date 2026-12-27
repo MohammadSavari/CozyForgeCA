@@ -26,9 +26,8 @@ export default async function DesignPage({ params, searchParams }: PageProps<'/a
   return (
     <div className="stack wide">
       <div className="row between"><h1>{studio.title} for {order.customerName}</h1><Link className="button" href={`/admin/orders/${id}`}>Back to the order</Link></div>
-      <details className="card" open><summary>Personalization</summary><p className="pre" dir="auto">{order.personalization || 'Nothing entered.'}</p></details>
       <StudioFrame key={`${page}-${String(from)}`} orderId={id} slug={page} page={studio.page} options={product?.studio === page ? product.options : {}}
-        wishes={readWishes(order.personalization)} saved={saved ?? null} glow={glow} usual={usual} />
+        wishes={readWishes(order.personalization)} asked={order.personalization} saved={saved ?? null} glow={glow} usual={usual} />
     </div>
   );
 }

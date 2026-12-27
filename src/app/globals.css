@@ -182,9 +182,17 @@ tbody tr:last-child td { border-bottom: 0; }
 .setting .row select { flex: 1 1 8rem; width: auto; max-width: 12rem; }
 .sticky { position: sticky; bottom: 0; padding: 0.75rem 0; background: var(--page); }
 
-.studio { width: 100%; height: 75vh; min-height: 32rem; border: 1px solid var(--line); border-radius: 0.75rem; background: #0d1017; }
+/* The design page fills the window, so the whole design is in view without zooming out. */
+body:has(.studio) .site-header { display: none; }
+body:has(.studio) main { padding-bottom: 0.75rem; gap: 0.5rem; }
+body:has(.studio) h1 { font-size: 1.375rem; }
+.studio { display: block; width: 100%; height: calc(100vh - 8.5rem); min-height: 22rem; border: 1px solid var(--line); border-radius: 0.75rem; background: #0d1017; }
+.asked { max-height: 9rem; overflow-y: auto; }
 .side { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem; align-items: start; }
-@media (min-width: 70rem) { .side { grid-template-columns: minmax(0, 1fr) 20rem; } .studio { height: calc(100vh - 12rem); } }
+@media (min-width: 70rem) {
+  .side { grid-template-columns: minmax(0, 1fr) 18rem; }
+  .side > .card { max-height: max(22rem, calc(100vh - 8.5rem)); padding: 1rem; overflow-y: auto; }
+}
 .plain { display: contents; }
 .plain > .button:not(.primary) { justify-self: start; }
 

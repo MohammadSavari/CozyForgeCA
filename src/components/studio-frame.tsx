@@ -16,8 +16,8 @@ interface StudioPage {
 const LIGHTS = ['#ffcf94', '#fff1dc', '#e8f3ff', '#ffb347', '#ff6a5a', '#7dffa0', '#6fb4ff', '#c79bff'];
 
 // Shows a design page and saves what it makes. See studios/README.md.
-export function StudioFrame({ orderId, slug, page, options, wishes, saved, glow, usual }: {
-  orderId: string; slug: string; page: string; options: Record<string, string>; wishes: Wishes; saved: { page: unknown } | null; glow: string; usual: string;
+export function StudioFrame({ orderId, slug, page, options, wishes, asked, saved, glow, usual }: {
+  orderId: string; slug: string; page: string; options: Record<string, string>; wishes: Wishes; asked: string; saved: { page: unknown } | null; glow: string; usual: string;
 }) {
   const frame = useRef<HTMLIFrameElement>(null);
   const [ready, setReady] = useState(false);
@@ -69,6 +69,8 @@ export function StudioFrame({ orderId, slug, page, options, wishes, saved, glow,
     <div className="side">
       <iframe ref={frame} className="studio" src={`/studio/${page}`} title="Design page" onLoad={load} />
       <section className="card">
+        <h2>What they asked for</h2>
+        <p className="pre asked" dir="auto">{asked || 'Nothing entered.'}</p>
         <label>Light colour in the picture<input type="color" list="lights" value={color} onChange={e => setColor(e.target.value)} /></label>
         <datalist id="lights">{LIGHTS.map(c => <option key={c} value={c} />)}</datalist>
         {color !== usual && <button className="link" type="button" onClick={() => setColor(usual)}>Use the default colour</button>}
