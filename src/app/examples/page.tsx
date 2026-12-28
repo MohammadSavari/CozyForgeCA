@@ -3,8 +3,8 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { isOwner } from '@/features/access/session';
 import { shop } from '@/features/settings/shop';
-import { EXAMPLES } from '@/features/studios/examples';
 import { ExamplePicture, StudioIcon } from '@/features/studios/pictures';
+import { shopExamples } from '@/features/studios/shop-examples';
 import { STUDIOS } from '@/features/studios/studios';
 import { Stand } from '@/ui/lamp';
 
@@ -14,11 +14,12 @@ export const metadata: Metadata = { title: 'Examples' };
 export default async function ExamplesPage() {
   const s = await shop();
   if (!s.showExamples && !(await isOwner())) notFound();
+  const all = await shopExamples();
   return (
     <section className="night gallery">
       <header><h1>{s.examplesTitle}</h1><p className="pre">{s.examplesText}</p></header>
       {STUDIOS.map(studio => {
-        const examples = EXAMPLES.filter(e => e.studio === studio.slug);
+        const examples = all.filter(e => e.studio === studio.slug);
         return examples.length > 0 && (
           <section key={studio.slug}>
             <h2 className="with-icon"><StudioIcon slug={studio.slug} /> {studio.title}</h2>

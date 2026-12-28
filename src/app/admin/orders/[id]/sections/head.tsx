@@ -1,6 +1,6 @@
 /* eslint-disable @next/next/no-img-element -- private pictures, which the image optimizer must not keep */
 import { when } from '@/features/orders/wording';
-import { StudioPicture } from '@/features/studios/pictures';
+import { StudioPicture } from '@/features/studios/studio-picture';
 import { Progress } from '@/ui/progress';
 import { StateBadge } from '../../../state-badge';
 import type { OrderView } from '../load';

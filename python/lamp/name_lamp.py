@@ -15,7 +15,7 @@ Licence note: the Windows fonts are fine for a prototype, but for lamps you SELL
     python tools/name_lamp.py --name "Emma Rose" --font segoe-script-bold --seed 7 --width 140
     python tools/name_lamp.py --name Leo --font C:/fonts/Pacifico-Regular.ttf --no-moon --stars 30
 """
-import argparse, math, os, random, re, sys
+import argparse, json, math, os, random, re, sys
 
 import cv2
 import numpy as np
@@ -188,12 +188,13 @@ def trace(mask):
 
 
 # ------------------------------------------------------------------ star scatter
-def scatter(rng, mask, s, off, avoid, n_big, n_mid, n_small, n_dots, edge_gap, body_bottom):
-    """positions for stars/dots: inside the cloud (>= edge_gap mm from the cut), outside every `avoid` circle (x, y, r) of the page, no overlaps"""
+def scatter(rng, mask, s, off, avoid, counts, edge_gap, body_bottom):
+    """positions for stars/dots: inside the cloud (>= edge_gap mm from the cut), outside every `avoid` circle (x, y, r) of the page, no overlaps.
+    counts = how many large, middle, small stars and dots -> [(kind 0..3, x, y, r)]"""
     dist = cv2.distanceTransform((mask > 127).astype(np.uint8), cv2.DIST_L2, 5) / PPM
-    kinds = [('star', 3.6 * s, 4.4 * s, n_big), ('star', 2.3 * s, 3.0 * s, n_mid), ('star', 1.4 * s, 1.9 * s, n_small), ('dot', 0.7 * s, 1.0 * s, n_dots)]
+    sizes = [(3.6 * s, 4.4 * s), (2.3 * s, 3.0 * s), (1.4 * s, 1.9 * s), (0.7 * s, 1.0 * s)]
     placed, items = [], []
-    for kind, r0, r1, n in kinds:
+    for kind, ((r0, r1), n) in enumerate(zip(sizes, counts)):
         for _ in range(n):
             for _try in range(600):
                 r = rng.uniform(r0, r1)
@@ -207,6 +208,18 @@ def scatter(rng, mask, s, off, avoid, n_big, n_mid, n_small, n_dots, edge_gap, b
                 items.append((kind, x, y, r))
                 break
     return items
+
+
+def touching(items, drawn, s):
+    """whether stars lie on one of the `drawn` paths or on each other"""
+    if any(math.hypot(a[1] - b[1], a[2] - b[2]) < a[3] + b[3] for i, a in enumerate(items) for b in items[:i]):
+        return True
+    for d in drawn:
+        for part in d.split('M')[1:]:
+            shape = path_points('M' + part).astype(np.float32).reshape(-1, 1, 2)
+            if any(cv2.pointPolygonTest(shape, (x, y), True) > -(r + 0.3 * s) for _, x, y, r in items):
+                return True
+    return False
 
 
 # ------------------------------------------------------------------ main
@@ -223,6 +236,9 @@ def main():
     ap.add_argument('--moon-at', default='29,60', help="moon centre in the 150 x 90 design grid [29,60]")
     ap.add_argument('--moon-r', type=float, default=13.0, help='moon radius in the design grid [13]')
     ap.add_argument('--stars', type=int, default=None, help='scale of the star field: number of large stars (default 4; mid/small/dots follow)')
+    ap.add_argument('--counts', help='numbers of large, middle, small stars and dots, for example 4,8,12,14 (instead of --stars)')
+    ap.add_argument('--sky', help='stars placed by hand: JSON list of [kind 0 large .. 3 dot, x, y, radius, turn in degrees] in the design grid; '
+                                  '--counts then adds stars in free places or takes the last ones away')
     ap.add_argument('--seed', type=int, default=3, help='star layout seed: change it for another arrangement [3]')
     ap.add_argument('--edge-gap', type=float, default=5.0, help='min distance of stars from the cut line, mm [5]')
     ap.add_argument('--no-tab', dest='tab', action='store_false')
@@ -289,14 +305,31 @@ def main():
         avoid.append((gx(nx) - nw / 2 + nw * i / k, gx(ny), nh / 2 + 1.0 * s))
     rng = random.Random(a.seed)
     nb = a.stars if a.stars is not None else 4
-    items = scatter(rng, mask, s, off, avoid, nb, int(nb * 2.2), int(nb * 3.2), int(nb * 3.5), a.edge_gap, off + bodyH - 3 * s)
-    for kind, x, y, r in items:
-        sky.append(dot_path(x, y, r) if kind == 'dot' else star_path(x, y, r, rot=math.radians(rng.uniform(-18, 18))))
-    print(f'  sky: {"moon + " if a.moon else ""}{sum(1 for i in items if i[0] == "star")} stars + {sum(1 for i in items if i[0] == "dot")} dots')
+    counts = [int(n) for n in a.counts.split(',')] if a.counts else [nb, int(nb * 2.2), int(nb * 3.2), int(nb * 3.5)]
+    byhand = []                                                            # (kind, x, y, r, turn) in page mm
+    if a.sky:
+        left = counts[:]
+        for kind, x, y, r, turn in json.loads(a.sky):
+            if left[kind] > 0:
+                left[kind] -= 1
+                byhand.append((kind, gx(x), gx(y), r * s, turn))
+        dist = cv2.distanceTransform((mask > 127).astype(np.uint8), cv2.DIST_L2, 5) / PPM
+        for _, x, y, r, _ in byhand:
+            px, py = int(x * PPM), int(y * PPM)
+            if not (0 <= px < mask.shape[1] and 0 <= py < mask.shape[0]) or dist[py, px] < r + 1.4 * s or y > off + bodyH - 2.9 * s:
+                raise SystemExit('A star would leave the cloud there. Move it inside.')
+        counts = left
+        avoid += [(x, y, r) for _, x, y, r, _ in byhand]
+    added = scatter(rng, mask, s, off, avoid, counts, a.edge_gap, off + bodyH - 3 * s)
+    items = byhand + [(*i, 0.0 if i[0] == 3 else rng.uniform(-18, 18)) for i in added]
+    touches = touching([i[:4] for i in items], [name_d] + sky, s) if byhand else False
+    for kind, x, y, r, turn in items:
+        sky.append(dot_path(x, y, r) if kind == 3 else star_path(x, y, r, rot=math.radians(turn)))
+    print(f'  sky: {"moon + " if a.moon else ""}{sum(1 for i in items if i[0] < 3)} stars + {sum(1 for i in items if i[0] == 3)} dots')
 
     cut_body = f'<path fill="none" stroke="{lasercolors.CUT_COLOR}" stroke-width="{HAIR}" stroke-opacity="1" d="{cut_d}"/>'
     body = (layer('NAMES', f'<path fill="{a.name_color}" fill-rule="nonzero" stroke="none" d="{name_d}"/>', True)
-            + layer('ENGRAVE', f'<path fill="{a.sky_color}" fill-rule="nonzero" stroke="none" d="{" ".join(sky)}"/>', True)
+            + layer('ENGRAVE', ''.join(f'<path fill="{a.sky_color}" fill-rule="nonzero" stroke="none" d="{d}"/>' for d in sky), True)
             + layer('CUT', cut_body, True))
     slug = ''.join(c if c.isalnum() else '_' for c in a.name).strip('_') or 'name'
     out = os.path.join(a.outdir, f'cloud_{slug}_panel{"_mirror" if a.mirror else ""}.svg')
@@ -319,6 +352,7 @@ def main():
                        stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         os.remove(pv_svg)
         print(f'  wrote {png}' if os.path.exists(png) else '  preview PNG failed')
+    return {'stars': [[k, round((x - off) / s, 2), round((y - off) / s, 2), round(r / s, 2), round(t, 1)] for k, x, y, r, t in items], 'touching': touches}
 
 
 if __name__ == '__main__':

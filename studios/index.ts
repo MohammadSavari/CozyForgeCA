@@ -22,7 +22,7 @@ export const STUDIOS: Studio[] = [
   { slug: 'map', title: 'Street map', page: 'map-sky/index.html?art=map', options: SHEET },
   { slug: 'sky', title: 'Night sky', page: 'map-sky/index.html?art=sky', options: SHEET },
   {
-    slug: 'name-lamp', title: 'Name lamp', page: 'name-lamp/index.html', options: [
+    slug: 'name-lamp', title: 'Cloud night lamp', page: 'name-lamp/index.html', options: [
       { key: 'font', label: 'Font' },
       { key: 'width', label: 'Cloud width (mm)' },
       { key: 'tabw', label: 'Tab width (mm)', hint: 'As wide as the slot of your stand' },

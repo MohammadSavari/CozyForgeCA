@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Name lamp</title>
+<title>Cloud night lamp</title>
 <link rel="stylesheet" href="../shared/form.css">
 </head>
 <body>
@@ -15,11 +15,29 @@
     <label>Font<select name="font" data-fonts="Pacifico"></select></label>
     <div class="two">
       <label>Cloud width (mm)<input name="width" type="number" min="60" max="400" value="150"></label>
-      <label>Star arrangement (any number)<input name="seed" type="number" min="0" max="99999" value="3"></label>
       <label>Largest name width (% of the cloud)<input name="nameWidth" type="number" min="20" max="75" value="50"></label>
       <label>Largest name height (% of the cloud)<input name="nameHeight" type="number" min="10" max="50" value="30"></label>
-      <label>Large stars<input name="stars" type="number" min="0" max="12" value="4"></label>
     </div>
+    <fieldset>
+      <legend>Stars</legend>
+      <p>Drag a star in the picture to move it. Click one to change its size or delete it. Double-click an empty place to add one.</p>
+      <div class="four">
+        <label>Large<input name="stars" type="number" min="0" max="20" value="4"></label>
+        <label>Middle<input name="mid" type="number" min="0" max="40" value="8"></label>
+        <label>Small<input name="small" type="number" min="0" max="60" value="12"></label>
+        <label>Dots<input name="dots" type="number" min="0" max="60" value="14"></label>
+      </div>
+      <div class="four" id="one" hidden>
+        <button type="button" data-kind="0">Large</button><button type="button" data-kind="1">Middle</button><button type="button" data-kind="2">Small</button><button type="button" data-kind="3">Dot</button>
+      </div>
+      <div class="two">
+        <button type="button" id="delete" disabled>Delete the chosen star</button>
+        <button type="button" id="undo" disabled>Undo</button>
+        <button type="button" id="again">New arrangement</button>
+        <label>Arrangement number<input name="seed" type="number" min="0" max="99999" value="3"></label>
+      </div>
+      <input name="sky" type="hidden" value="">
+    </fieldset>
     <div class="two">
       <label>Move the name up (mm, minus = down)<input name="nameUp" type="number" min="-60" max="60" step="0.5" value="0"></label>
       <label>Move the moon up (mm, minus = down)<input name="moonUp" type="number" min="-60" max="60" step="0.5" value="0"></label>

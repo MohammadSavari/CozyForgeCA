@@ -10,7 +10,7 @@ import { span, when } from '@/features/orders/wording';
 import { readProducts } from '@/features/products/products';
 import { shop } from '@/features/settings/shop';
 import { nameAndColor } from '@/features/settings/text';
-import { StudioPicture } from '@/features/studios/pictures';
+import { StudioPicture } from '@/features/studios/studio-picture';
 import { Icon, type IconName } from '@/ui/icons';
 import { TimeBar } from '@/ui/progress';
 import { StateBadge, stateColor, stateName } from './state-badge';

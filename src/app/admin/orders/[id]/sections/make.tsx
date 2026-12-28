@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { StudioPicture } from '@/features/studios/pictures';
+import { StudioPicture } from '@/features/studios/studio-picture';
 import { STUDIOS } from '@/features/studios/studios';
 import { Icon } from '@/ui/icons';
 import { FileForm } from '@/ui/file-form';

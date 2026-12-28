@@ -1,7 +1,7 @@
 /* eslint-disable @next/next/no-img-element -- already small, and in the shop's light: see app/examples/[picture] */
 import type { ReactNode } from 'react';
 import { Drawing } from '@/ui/icons';
-import { EXAMPLES, type Example } from './examples';
+import type { Example } from './examples';
 
 // Without an icon here, a design page gets a pencil.
 const STUDIO_ICONS: Record<string, ReactNode> = {
@@ -12,16 +12,6 @@ const STUDIO_ICONS: Record<string, ReactNode> = {
 };
 export const StudioIcon = ({ slug }: { slug: string }) => <Drawing>{(Object.hasOwn(STUDIO_ICONS, slug) && STUDIO_ICONS[slug]) || <path d="M9 31l3-9L28 6l6 6-16 16ZM25 9l6 6" />}</Drawing>;
 
-export const ExamplePicture = ({ example, small }: { example: Example; small?: boolean }) => (
+export const ExamplePicture = ({ example, small }: { example: Omit<Example, 'studio' | 'state'>; small?: boolean }) => (
   <img src={`/examples/${example.slug}${small ? '-small' : ''}.webp`} alt={example.title} width={example.width} height={example.height} loading="lazy" />
 );
-
-// What a design page makes, as a small picture. It only decorates the name beside it.
-export function StudioPicture({ slug }: { slug: string }) {
-  const example = EXAMPLES.find(e => e.studio === slug);
-  return (
-    <span className="stage studio-picture">
-      {example ? <img src={`/examples/${example.slug}-small.webp`} alt="" width={example.width} height={example.height} loading="lazy" /> : <StudioIcon slug={slug} />}
-    </span>
-  );
-}

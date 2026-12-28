@@ -8,8 +8,8 @@ import { readWishes } from '@/features/orders/personalization';
 import { orderSettings, readComments, readOrder } from '@/features/orders/read';
 import { changeAsked } from '@/features/orders/types';
 import { readProducts } from '@/features/products/products';
-import { EXAMPLES } from '@/features/studios/examples';
 import { glowOf } from '@/features/studios/light';
+import { shopExamples } from '@/features/studios/shop-examples';
 import { STUDIOS } from '@/features/studios/studios';
 import { StudioFrame } from './studio-frame';
 
@@ -32,7 +32,7 @@ export default async function DesignPage({ params, searchParams }: PageProps<'/a
     <div className="stack wide">
       <div className="row between"><h1>{studio.title} for {order.customerName}{opened?.number ? `, from version ${opened.number}` : ''}</h1><Link className="button" href={`/admin/orders/${id}`}>Back to the order</Link></div>
       <StudioFrame key={`${page}-${String(from)}`} orderId={id} slug={page} page={studio.page} options={product?.studio === page ? product.options : {}}
-        wishes={readWishes(order.personalization)} asked={order.personalization} change={changeAsked(currentDesign(designs), comments)} saved={saved ?? null} examples={EXAMPLES.filter(e => e.studio === page)} glow={glow} usual={usual} />
+        wishes={readWishes(order.personalization)} asked={order.personalization} change={changeAsked(currentDesign(designs), comments)} saved={saved ?? null} examples={(await shopExamples()).filter(e => e.studio === page)} glow={glow} usual={usual} />
     </div>
   );
 }

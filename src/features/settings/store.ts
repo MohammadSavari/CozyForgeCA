@@ -26,6 +26,13 @@ export async function storeSettings(t: Database, level: Level, id: string, group
   await t.query(`update ${table} set ${column} = $1 ${one.length ? 'where id = $2' : ''}`, [JSON.stringify({ ...kept, ...changes }), ...one]);
 }
 
+// The order of the templates, beside the settings like the logo.
+export async function storeExamples(db: Database, arranged: { order: string[]; hidden: string[] }) {
+  await db.query(
+    `insert into settings (data) values (jsonb_build_object('_examples', $1::jsonb))
+     on conflict (only_row) do update set data = settings.data || jsonb_build_object('_examples', $1::jsonb)`, [JSON.stringify(arranged)]);
+}
+
 // The logo is a file, so it is kept beside the settings rather than as one of them.
 export async function logoKey(db: Database): Promise<string | null> {
   const key = (await shopSettings(db))._logo;

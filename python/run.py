@@ -71,28 +71,35 @@ def lamp(d):
     if re.search(r'[\u0590-\u08ff]', name):
         return {'problem': 'Joined scripts such as Arabic and Persian are not possible on this lamp yet.'}
     number = lambda key, lo, hi: min(hi, max(lo, float(d[key])))
+    # Numbers of large, middle, small stars and dots. "sky": the stars that the owner placed by hand, or nothing.
+    counts = [int(number(key, 0, most)) for key, most in (('stars', 20), ('mid', 40), ('small', 60), ('dots', 60))]
+    sky = json.loads(d.get('sky') or '[]')
+    if not isinstance(sky, list) or len(sky) > 180 or not all(
+            isinstance(i, list) and len(i) == 5 and all(type(v) in (int, float) and abs(v) < 1000 for v in i) and i[0] in (0, 1, 2, 3) and 0.3 <= i[3] <= 8 for i in sky):
+        return {'problem': 'The places of the stars could not be read. Press "New arrangement".'}
     write = name_lamp.write_svg
     name_lamp.write_svg = lambda out, w, h, title, body, mirror: write(out, w, h, escape(title), body, mirror)
     with tempfile.TemporaryDirectory() as tmp:
         argv = ['name_lamp', f'--name={name}', '--font', fonts[d['font']], '--width', str(number('width', 60, 400)), '--seed', str(int(number('seed', 0, 99999))),
-                '--stars', str(int(number('stars', 0, 12))), '--name-width', str(number('nameWidth', 0.2, 0.75)), '--name-height', str(number('nameHeight', 0.1, 0.5)),
+                '--counts', ','.join(map(str, counts)), '--name-width', str(number('nameWidth', 0.2, 0.75)), '--name-height', str(number('nameHeight', 0.1, 0.5)),
                 '--tab-w', str(number('tabw', 10, 300)), '--tab-h', str(number('tabh', 3, 60)), '--no-pdf', '--no-preview', '--outdir', tmp]
         up = {k: min(60, max(-60, float(d.get(k) or 0))) * 150 / number('width', 60, 400) for k in ('nameUp', 'moonUp')}      # mm -> design grid
         if any(up.values()):
             argv += ['--name-at', f'86,{62 - up["nameUp"]:.3f}', '--moon-at', f'29,{60 - up["moonUp"]:.3f}', '--inside']
+        argv += ['--sky', json.dumps([[int(i[0]), *i[1:]] for i in sky])] if sky else []
         argv += [] if d['moon'] else ['--no-moon']
         argv += [] if d['tab'] else ['--no-tab']
         argv += ['--mirror'] if d['mirror'] else []
         sys.argv = argv
         with contextlib.redirect_stdout(sys.stderr):
             try:
-                name_lamp.main()
+                made = name_lamp.main()
             except SystemExit as e:
                 if e.code:
                     return {'problem': str(e.code)}
         file = next(f for f in os.listdir(tmp) if f.endswith('.svg'))
         with open(os.path.join(tmp, file), encoding='utf-8') as f:
-            return {'svg': f.read()}
+            return {'svg': f.read(), **made}
 
 
 if __name__ == '__main__':

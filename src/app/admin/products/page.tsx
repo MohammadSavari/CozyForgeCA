@@ -8,7 +8,7 @@ import { KEYS } from '@/features/settings/fields';
 import { clean, resolve } from '@/features/settings/settings';
 import { SettingsForm } from '@/features/settings/settings-form';
 import { storedSettings } from '@/features/settings/shop';
-import { StudioPicture } from '@/features/studios/pictures';
+import { StudioPicture } from '@/features/studios/studio-picture';
 import { STUDIOS } from '@/features/studios/studios';
 import { ActionForm } from '@/ui/action-form';
 import { saveSettings } from '../settings/actions';

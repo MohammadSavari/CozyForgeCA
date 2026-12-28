@@ -1,5 +1,5 @@
 """Checks of the laser files. Run: python python/test_jobs.py (needs Inkscape)."""
-import os, re, sys, tempfile, unittest
+import json, os, re, sys, tempfile, unittest
 from pathlib import Path
 import numpy as np
 from PIL import Image
@@ -51,6 +51,23 @@ class Files(unittest.TestCase):
     def test_links(self):
         for url in ('http://maps.app.goo.gl/x', 'https://example.com/', 'https://google.com.example.com/', 'https://maps.app.goo.gl:81/x', 'file:///etc/passwd'):
             self.assertIn('problem', run.maplink({'url': url}), url)
+
+    def test_stars(self):
+        lamp = {'name': 'Emma', 'font': 'Pacifico', 'width': '180', 'seed': '3', 'nameWidth': 0.5, 'nameHeight': 0.3, 'stars': 4, 'mid': 8, 'small': 12, 'dots': 14,
+                'sky': '', 'moon': True, 'tab': True, 'tabw': '70', 'tabh': '16', 'mirror': False}
+        kinds = lambda made: [sum(s[0] == k for s in made['stars']) for k in range(4)]
+        first = run.lamp(lamp)
+        self.assertEqual(kinds(first), [4, 8, 12, 14])
+        again = run.lamp({**lamp, 'sky': json.dumps(first['stars'])})             # placed by hand: nothing moves
+        self.assertEqual((again['stars'], again['touching']), (first['stars'], False))
+        more = run.lamp({**lamp, 'sky': json.dumps(first['stars']), 'mid': 10, 'dots': 1})
+        self.assertEqual(kinds(more), [4, 10, 12, 1])
+        self.assertTrue(all(s in more['stars'] for s in first['stars'] if s[0] < 3))
+        one = {**lamp, 'stars': 1, 'mid': 0, 'small': 0, 'dots': 0}
+        self.assertTrue(run.lamp({**one, 'sky': '[[0, 86, 62, 4, 0]]'})['touching'])   # on the name
+        self.assertFalse(run.lamp({**one, 'sky': '[[0, 75, 25, 4, 0]]'})['touching'])
+        for bad in ('[[0, 3, 3, 4, 0]]', '[[0, 75, 95, 4, 0]]', '[[7, 75, 25, 4, 0]]', '[[0, "1", 25, 4, 0]]', '{"a": 1}'):
+            self.assertIn('problem', run.lamp({**one, 'sky': bad}), bad)
 
     def test_fonts_exist(self):
         for name, file in laser.font_files().items():

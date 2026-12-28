@@ -7,7 +7,7 @@ const LAYERS = {
   'src/core': [],
   'src/ui': ['src/core'],
   'src/features/settings': ['src/core', 'src/ui'],
-  'src/features/studios': ['src/core', 'src/ui'],
+  'src/features/studios': ['src/core', 'src/ui', 'src/features/settings'],
   'src/features/products': ['src/core', 'src/features/settings'],
   'src/features/orders': ['src/core', 'src/features/settings'],
   'src/features/access': ['src/core', 'src/features/settings', 'src/features/orders'],

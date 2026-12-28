@@ -1,7 +1,7 @@
 
 import type { Order } from '@/features/orders/types';
 import type { Product } from '@/features/products/products';
-import { StudioPicture } from '@/features/studios/pictures';
+import { StudioPicture } from '@/features/studios/studio-picture';
 import { IdeaBox } from '@/ui/idea-box';
 
 export function OrderFields({ products, order }: { products: Product[]; order?: Order }) {

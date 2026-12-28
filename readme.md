@@ -117,11 +117,11 @@ The lamp on a stand with a switch for its light, the engraved texts, the size ne
 
 ## Moving parts of a design
 
-On the map and sky pages, **Shape and texts** has **Move up or down** for the picture and each text; they can also be dragged in the preview. The name lamp has the same for the name and the moon. Nothing can leave the acrylic, and saving warns when parts lie on top of each other.
+On the map and sky pages, **Shape and texts** has **Move up or down** for the picture and each text; they can also be dragged in the preview. The cloud night lamp has the same for the name and the moon, and its stars can be dragged, resized, added and deleted in the picture. Nothing can leave the acrylic, and saving warns when parts lie on top of each other.
 
 ## Example lamps
 
-`/examples` shows made-up lamps to everyone, with a link on the sign-in page. Its texts and the switch to hide it are in **Settings**, under the customer page. The same examples are beside each design page: click one to take its style. To add one, see [studios/README.md](studios/README.md#examples).
+`/examples` shows made-up lamps to everyone, with a link on the sign-in page. Its texts and the switch to hide it are in **Settings**, under the customer page. The same examples are beside each design page: click one to take its style. Under **Templates**, drag them into the order you like, or hide some; the first of each group stands for its lamp type. To add one, see [studios/README.md](studios/README.md#examples).
 
 ## Add a design page
 
@@ -159,7 +159,7 @@ Files that say "No Next.js here" are tested directly. They import with relative 
 | Folder | Contents |
 |---|---|
 | `studios/` | Design pages |
-| `python/` | Laser files, name lamp, street data |
+| `python/` | Laser files, cloud night lamp, street data |
 | `fonts/` | Fonts for screen and laser |
 | `db/` | Tables, backups, storage |
 
