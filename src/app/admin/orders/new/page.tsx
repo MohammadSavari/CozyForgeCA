@@ -11,7 +11,7 @@ export const metadata: Metadata = { title: 'Add an order' };
 export default async function NewOrder() {
   await requireOwner();
   return (
-    <section className="card">
+    <section className="card mid-form">
       <h1>Add an order</h1>
       <ActionForm action={addOrder}>
         <OrderFields products={await readProducts(db())} />

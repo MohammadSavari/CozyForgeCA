@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { ActionForm } from '@/components/action-form';
+import { StudioPicture } from '@/components/example';
 import { ProductForm } from '@/components/product-form';
 import { SettingsForm } from '@/components/settings-form';
 import { db } from '@/lib/db';
@@ -42,12 +43,13 @@ export default async function ProductsPage({ searchParams }: PageProps<'/admin/p
   return (
     <>
       <h1>Lamp types</h1>
-      <ul className="orders">
+      <ul className="orders lamp-types mid">
         {products.map(p => (
           <li className="card" key={p.id}>
+            <StudioPicture slug={p.studio} />
             <h2><Link href={`/admin/products?id=${p.id}`}>{p.name}</Link></h2>
             <p className="muted">
-              {[STUDIOS.find(s => s.slug === p.studio)?.title ?? 'Upload', Object.keys(p.settings).length ? `${Object.keys(p.settings).length} own settings` : '', p.hidden ? 'hidden' : ''].filter(Boolean).join(' · ')}
+              {[p.studio === 'upload' ? 'Made elsewhere, then uploaded' : p.name === STUDIOS.find(s => s.slug === p.studio)?.title ? '' : STUDIOS.find(s => s.slug === p.studio)?.title, Object.keys(p.settings).length ? `${Object.keys(p.settings).length} own setting${Object.keys(p.settings).length > 1 ? 's' : ''}` : '', p.hidden ? 'hidden' : ''].filter(Boolean).join(' · ')}
             </p>
           </li>
         ))}

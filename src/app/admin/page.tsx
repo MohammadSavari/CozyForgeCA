@@ -1,17 +1,22 @@
 /* eslint-disable @next/next/no-img-element -- private pictures, which the image optimizer must not keep */
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { TimeBar } from '@/components/graphics';
-import { Dot, StateBadge, stateName } from '@/components/state-badge';
+import { StudioPicture } from '@/components/example';
+import { Icon, TimeBar, type IconName } from '@/components/graphics';
+import { StateBadge, stateColor, stateName } from '@/components/state-badge';
 import { db, transaction } from '@/lib/db';
 import { listOrders, ordersDue, settleOrder, stateOf, type State } from '@/lib/orders';
-import { LaserMark } from '@/components/laser';
+import { readProducts } from '@/lib/products';
 import { requireOwner, shop } from '@/lib/session';
 import { nameAndColor } from '@/lib/settings';
 import { span, when } from '@/lib/wording';
 
 export const metadata: Metadata = { title: 'Orders' };
 const STATES: State[] = ['design', 'waiting', 'changes', 'expired', 'approved'];
+const ICON: Record<State, IconName> = { design: 'pencil', waiting: 'clock', changes: 'answer', expired: 'flag', approved: 'heart' };
+
+// Coloured by an attribute, because the content policy forbids inline styles.
+const StateIcon = ({ color, name }: { color: string; name: IconName }) => <svg className="state-icon" width="40" height="40" color={color} aria-hidden="true"><circle cx="20" cy="20" r="20" fill="currentColor" fillOpacity="0.120" /><svg x="9" y="9" width="22" height="22"><Icon name={name} size={22} /></svg></svg>;
 
 export default async function OrdersPage({ searchParams }: PageProps<'/admin'>) {
   await requireOwner();
@@ -19,6 +24,7 @@ export default async function OrdersPage({ searchParams }: PageProps<'/admin'>) 
   const now = new Date();
   for (const id of await ordersDue(db(), now)) await transaction(t => settleOrder(t, id));
   const all = await listOrders(db());
+  const studios = new Map((await readProducts(db())).map(p => [p.id, p.studio]));
   const { show, q } = await searchParams;
   const chosen = typeof show === 'string' ? show : '';
   const search = typeof q === 'string' ? q.trim().toLowerCase() : '';
@@ -46,29 +52,31 @@ export default async function OrdersPage({ searchParams }: PageProps<'/admin'>) 
 
   return (
     <>
-      <div className="row between"><h1>Orders</h1><Link className="button primary" href="/admin/orders/new">Add an order</Link></div>
+      <div className="row between mid"><h1>Orders</h1><Link className="button primary" href="/admin/orders/new">Add an order</Link></div>
       <ul className="tiles">
         {STATES.map(state => (
           <li key={state}>
             <Link href={`/admin?show=${state}`} aria-current={!search && chosen === state ? 'page' : undefined}>
-              <strong>{count(state)}</strong><span><Dot s={s} state={state} /> {stateName(s, state)}</span>
+              <StateIcon color={stateColor(s, state)} name={ICON[state]} /><strong>{count(state)}</strong><span>{stateName(s, state)}</span>
             </Link>
           </li>
         ))}
       </ul>
+      <div className="row between">
       <div className="filters">
         {tab('', 'All open')}
         {unread > 0 && tab('unread', `New comments (${unread})`)}
         {last && tab('finished', last)}
       </div>
-      <form className="row" action="/admin"><label><span className="visually-hidden">Search orders</span><input type="search" name="q" defaultValue={search} placeholder="Name, text or order number" /></label><button className="button" type="submit">Search</button></form>
-      {shown.length === 0 ? <p className="card">{all.length ? 'No orders here.' : 'No orders yet. Add the first one.'}</p> : (
-        <ul className="orders">
+      <form className="row search" action="/admin"><label><span className="visually-hidden">Search orders</span><input type="search" name="q" defaultValue={search} placeholder="Name, text or order number" /></label><button className="button" type="submit"><Icon name="search" size={20} /><span className="visually-hidden">Search</span></button></form>
+      </div>
+      {shown.length === 0 ? <div className="card empty"><Icon name="lamp" size={72} /><p>{all.length ? 'No orders here.' : 'No orders yet. Add the first one.'}</p></div> : (
+        <ul className="orders two-wide">
           {shown.map(o => {
             const v = o.review;
             return (
               <li className="card order" key={o.id}>
-                <div className="stage thumb">{o.pictureOf ? <img src={`/files/${o.pictureOf}/preview`} alt="" loading="lazy" /> : <LaserMark size={44} />}</div>
+                {o.pictureOf ? <div className="stage thumb"><img src={`/files/${o.pictureOf}/preview`} alt="" loading="lazy" /></div> : <div className="thumb blank"><StudioPicture slug={studios.get(o.productId ?? '') ?? ''} /></div>}
                 <div className="stack tight">
                 <div className="row between">
                   <h2><Link href={`/admin/orders/${o.id}`} prefetch={false}>{o.customerName}</Link></h2>

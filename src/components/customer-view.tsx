@@ -2,7 +2,10 @@
 import { approve, extend, undo, write } from '@/app/design/actions';
 import { ActionForm } from '@/components/action-form';
 import { Countdown } from '@/components/countdown';
-import { Progress } from '@/components/graphics';
+import { Icon, Progress } from '@/components/graphics';
+import { IdeaBox } from '@/components/idea-box';
+import { Lamp, SizeDrawing } from '@/components/lamp';
+import { LaserScene } from '@/components/laser';
 import { LocalText } from '@/components/local-text';
 import { db } from '@/lib/db';
 import { changesAsked, currentDesign, orderSettings, readComments, readDesigns, readOrder, type Design } from '@/lib/orders';
@@ -44,12 +47,13 @@ export async function CustomerView({ orderId, draft }: { orderId: string; draft?
   return (
     <>
       <section className="night show">
-        <figure className="lamp"><Picture design={design} name={title} /></figure>
+        <Lamp light={s.lightSwitch} color={(design.state as { glow?: string } | null)?.glow ?? s.glow}><Picture design={design} name={title} /></Lamp>
         <div className="stack">
         <h1>{title}</h1>
         <Progress steps={[s.trackLook, s.trackAnswer, s.trackMake]} now={v.decision === 'approved' ? 2 : v.decision === 'changes' ? 0 : 1} />
         <p className="status" role="status"><LocalText text={stateText(s, v)} times={times} zone={v.rules.zone} /></p>
         {v.decision === null && v.deadline && v.deadline > now && <Countdown key={v.deadline.getTime()} ms={v.deadline.getTime() - now.getTime()} total={v.limitMs} />}
+        {v.decision === 'approved' && <LaserScene />}
         {undoEnd && undoEnd > now && (
           <ActionForm action={undo} disabled={only}>{id}<button className="button" type="submit">{s.undoButton}</button></ActionForm>
         )}
@@ -59,22 +63,27 @@ export async function CustomerView({ orderId, draft }: { orderId: string; draft?
 
       {open && <p className="pre lead">{s.intro}</p>}
       {(design.message || size || design.texts.length > 0) && (
-        <section className="card">
-          {design.message && <p className="pre">{design.message}</p>}
-          {size && <p>{fill(s.sizeLabel, { size })}</p>}
+        <div className="facts">
+          {design.message && <section className="card wide-fact"><p className="pre lead">{design.message}</p></section>}
           {design.texts.length > 0 && (
-            <>
-              <h2>{s.textsLabel}</h2>
+            <section className="card">
+              <h2 className="with-icon"><Icon name="text" /> {s.textsLabel}</h2>
               <ul className="texts">{design.texts.map((t, i) => <li key={i} dir="auto">{t}</li>)}</ul>
-            </>
+            </section>
           )}
-        </section>
+          {size && (
+            <section className="card">
+              <h2 className="with-icon"><Icon name="size" /> {fill(s.sizeLabel, { size })}</h2>
+              <SizeDrawing width={design.widthMm!} height={design.heightMm!} card={s.cardLabel} />
+            </section>
+          )}
+        </div>
       )}
 
       <div className="answers" id="answer">
       {open && (
         <section className="card">
-          <h2>{s.approveTitle}</h2>
+          <h2 className="with-icon"><Icon name="heart" /> {s.approveTitle}</h2>
           <ActionForm action={approve} disabled={only}>
             {id}
             {v.rules.checklist.map(line => (
@@ -90,7 +99,7 @@ export async function CustomerView({ orderId, draft }: { orderId: string; draft?
 
       {(comments.length > 0 || mayWrite) && (
         <section className="card">
-          <h2>{comments.length > 0 || !open ? s.commentsTitle : s.changeTitle}</h2>
+          <h2 className="with-icon"><Icon name="pencil" /> {comments.length > 0 || !open ? s.commentsTitle : s.changeTitle}</h2>
           {comments.length > 0 && (
             <ul className="comments">
               {comments.map(c => (
@@ -104,7 +113,7 @@ export async function CustomerView({ orderId, draft }: { orderId: string; draft?
           {mayWrite && (
             <ActionForm action={write} clear disabled={only}>
               {id}
-              <label>{s.commentLabel}<textarea name="body" required maxLength={4000} /></label>
+              <IdeaBox name="body" label={s.commentLabel} ideas={change === 'no' ? [] : s.changeIdeas} required maxLength={4000} />
               <div className="row">
                 {change !== 'no' && <button className="button" type="submit" name="kind" value="change">{s.changeButton}</button>}
                 <button className="button" type="submit" name="kind" value="comment">{s.commentButton}</button>

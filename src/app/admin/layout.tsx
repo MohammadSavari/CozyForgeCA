@@ -7,7 +7,7 @@ export default async function AdminLayout({ children }: LayoutProps<'/admin'> & 
   return (
     <>
       <nav className="night shop-nav" aria-label="Shop">
-        <NavLinks links={[['/admin', 'Orders'], ['/admin/products', 'Lamp types'], ['/admin/logins', 'Sign-ins'], ['/admin/settings', 'Settings']]} />
+        <NavLinks links={[['/admin', 'Orders', 'orders'], ['/admin/products', 'Lamp types', 'lamp'], ['/admin/logins', 'Sign-ins', 'door'], ['/admin/settings', 'Settings', 'settings']]} />
         <form action="/sign-out?who=owner" method="post"><button className="link" type="submit">Sign out</button></form>
       </nav>
       {children}

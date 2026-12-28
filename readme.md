@@ -108,6 +108,10 @@ The connection only reads. Paid orders are added once per item, and a lamp type 
 
 **Before the first customer, read Etsy's current Seller Policy** on contact outside Etsy. The customer page has no prices, payment or promotion, and the message says that replying on Etsy works too. Also mention the automatic approval in each listing.
 
+## What the customer sees
+
+The lamp on a stand with a switch for its light, the engraved texts, the size next to a bank card, and buttons to approve it or ask for a change. The stand is only a drawing. The ideas above the comment box, the three steps on the sign-in page and all other texts are in **Settings**, which has a search box.
+
 ## Example lamps
 
 `/examples` shows made-up lamps to everyone, with a link on the sign-in page. Its texts and the switch to hide it are in **Settings**, under the customer page. The same examples are beside each design page: click one to take its style. To add one, see [studios/README.md](studios/README.md#examples).

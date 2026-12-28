@@ -5,7 +5,8 @@ import { notFound } from 'next/navigation';
 import { ActionForm } from '@/components/action-form';
 import { CopyText } from '@/components/copy-text';
 import { FileForm } from '@/components/file-form';
-import { Progress, StudioIcon } from '@/components/graphics';
+import { StudioPicture } from '@/components/example';
+import { Icon, Progress } from '@/components/graphics';
 import { OrderFields } from '@/components/order-fields';
 import { Badge, StateBadge } from '@/components/state-badge';
 import { readLogins } from '@/lib/accounts';
@@ -56,11 +57,11 @@ export default async function OrderPage({ params }: PageProps<'/admin/orders/[id
 
   const needsDesign = !draft && (state === 'design' || state === 'changes');
   const makeCard = (
-      <section className="card">
+      <section className="card" id="make">
         <h2>Make {designs.length ? 'a new version' : 'the design'}</h2>
         <div className="choices">
           {[...STUDIOS].sort((a, b) => Number(b === studio) - Number(a === studio)).map(x => (
-            <Link key={x.slug} className={`tile${x === studio ? ' chosen' : ''}`} href={`/admin/orders/${id}/design/${x.slug}`}><StudioIcon slug={x.slug} />{x.title}</Link>
+            <Link key={x.slug} className={`tile${x === studio ? ' chosen' : ''}`} href={`/admin/orders/${id}/design/${x.slug}`}><StudioPicture slug={x.slug} />{x.title}</Link>
           ))}
         </div>
         <details open={product?.studio === 'upload' && !designs.length}>
@@ -83,9 +84,19 @@ export default async function OrderPage({ params }: PageProps<'/admin/orders/[id
   const names = s.steps.map(line => nameAndColor(line).name);
   const at = state === 'approved' ? 3 + names.indexOf(order.step ?? '') + 1 : state === 'design' && !draft ? 0 : draft || state === 'changes' ? 1 : 2;
 
+  const unread = comments.some(c => c.author === 'customer' && !c.readAt);
+  // The one thing to do now, as a button at the top.
+  const next: [string, string] | null = unread ? ['#comments', 'Read the new comment'] : draft ? ['#send', 'Send the design to the customer']
+    : needsDesign ? [studio ? `/admin/orders/${id}/design/${studio.slug}` : '#make', state === 'changes' ? 'Make a new version' : 'Make the design']
+    : state === 'expired' ? ['#answer', 'Decide yourself'] : state === 'approved' && !order.step && current?.pdfKey ? [`/files/${current.id}/pdf`, 'Get the laser PDF'] : null;
+  const picture = designs[0];
+
   return (
     <>
-      <div className="row between mid">
+      <section className="order-head mid">
+      {picture ? <a className="stage" href={`/files/${picture.id}/preview`} target="_blank" rel="noopener"><img src={`/files/${picture.id}/preview`} alt="The newest design" /></a> : <StudioPicture slug={product?.studio ?? ''} />}
+      <div className="stack">
+      <div className="row between">
         <h1>{order.customerName}</h1>
         <StateBadge s={s} state={state} step={order.step} />
       </div>
@@ -93,13 +104,16 @@ export default async function OrderPage({ params }: PageProps<'/admin/orders/[id
         {[`Order #${order.id}`, order.receiptId ? `Etsy ${order.receiptId}` : '', order.productName, order.item, order.quantity > 1 ? `${order.quantity} pieces` : '', when(order.createdAt, s.zone)].filter(Boolean).join(' · ')}
       </p>
       <Progress steps={['Design', 'Send', 'Answer', ...names]} now={Math.min(at, 2 + names.length)} done={at > 2 + names.length} />
+      {next && <p><a className="button primary" href={next[0]}>{next[1]}</a></p>}
+      </div>
+      </section>
       {code === null && <p className="problem">The code cannot be read, because AUTH_SECRET has changed. Make a new code below.</p>}
 
       <div className="split">
       <div className="stack">
       {needsDesign && makeCard}
       {draft && ifSent && (
-        <section className="card">
+        <section className="card" id="send">
           <h2>Send version {ifSent.number} to the customer</h2>
           <p>1. Copy this message and send it to the customer on Etsy.</p>
           <CopyText label="Message" text={message(ifSent.review, ifSent.number)} />
@@ -112,7 +126,7 @@ export default async function OrderPage({ params }: PageProps<'/admin/orders/[id
       )}
 
       {v && current && (
-        <section className="card">
+        <section className="card" id="answer">
           <h2>Version {current.number}: {state === 'waiting' ? 'waiting for an answer' : state === 'changes' ? 'change requested' : state === 'expired' ? 'time is up, your decision' : `approved ${v.decidedBy === 'customer' ? 'by the customer' : v.decidedBy === 'auto' ? 'automatically' : 'by you'}`}</h2>
           {v.decision === null && (
             <p>
@@ -127,10 +141,10 @@ export default async function OrderPage({ params }: PageProps<'/admin/orders/[id
           {undoEnd && undoEnd > now && <p><strong>Wait before engraving:</strong> the customer can undo this until {when(undoEnd, s.zone)}.</p>}
           {state === 'approved' ? (
             <>
-              <p>
-                {current.pdfKey || current.svgKey ? 'Ready for the laser: ' : 'No laser files were added to this version.'}
-                {current.pdfKey && <a href={`/files/${current.id}/pdf`}>PDF, actual size</a>}{current.pdfKey && current.svgKey && ' · '}
-                {current.svgKey && <a href={`/files/${current.id}/svg`}>SVG</a>}
+              <p className="row">
+                {!current.pdfKey && !current.svgKey && 'No laser files were added to this version.'}
+                {current.pdfKey && <a className="button primary" href={`/files/${current.id}/pdf`}><Icon name="laser" size={20} /> Laser PDF, actual size</a>}
+                {current.svgKey && <a className="button" href={`/files/${current.id}/svg`}>SVG</a>}
               </p>
               <ActionForm action={chooseStep} className="row">
                 {hidden}
@@ -173,7 +187,7 @@ export default async function OrderPage({ params }: PageProps<'/admin/orders/[id
         </section>
       )}
 
-      <section className="card">
+      <section className="card" id="comments">
         <h2>Comments</h2>
         {comments.length === 0 ? <p className="muted">None yet.</p> : (
           <ul className="comments">
