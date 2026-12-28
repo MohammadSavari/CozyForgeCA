@@ -10,6 +10,7 @@ const LAYERS = {
   'src/features/studios': ['src/core', 'src/ui', 'src/features/settings'],
   'src/features/products': ['src/core', 'src/features/settings'],
   'src/features/orders': ['src/core', 'src/features/settings'],
+  'src/features/listings': ['src/core'],
   'src/features/access': ['src/core', 'src/features/settings', 'src/features/orders'],
   'src/features/etsy': ['src/core', 'src/features/orders', 'src/features/products'],
 };

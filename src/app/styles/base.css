@@ -19,6 +19,7 @@ body {
   font: 1rem/1.5 system-ui, -apple-system, "Segoe UI", sans-serif;
   overflow-wrap: break-word;
 }
+body:has(.shop-nav) { --wide: 62rem; }
 body:has(.mid, .show, .gallery, .how) { --wide: 72rem; }
 body:has(.wide) { --wide: 90rem; }
 

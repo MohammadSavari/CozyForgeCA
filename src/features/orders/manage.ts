@@ -24,15 +24,16 @@ function checkedOrder(input: OrderInput): OrderInput {
 }
 
 export async function createOrder(t: Database, secret: string, input: OrderInput,
-  etsy?: { receiptId: string; transactionId: string; quantity: number; createdAt: Date }): Promise<string | null> {
+  etsy?: { receiptId: string; transactionId: string; quantity: number; createdAt: Date },
+  shop?: { quantity: number; contact: string; drawn: object | null }): Promise<string | null> {
   const o = checkedOrder(input);
   const code = newCode();
   const { rows } = await t.query(
-    `insert into orders (product_id, customer_name, item, personalization, note, code_hash, code_sealed, source, etsy_receipt_id, etsy_transaction_id, quantity, created_at)
-     values ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, coalesce($12, now()))
+    `insert into orders (product_id, customer_name, item, personalization, note, code_hash, code_sealed, source, etsy_receipt_id, etsy_transaction_id, quantity, created_at, contact, drawn)
+     values ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, coalesce($12, now()), $13, $14)
      on conflict (etsy_transaction_id) do nothing returning id::text`,
     [o.productId, o.customerName, o.item, o.personalization, o.note, codeHash(secret, code), seal(secret, 'code', code),
-      etsy ? 'etsy' : 'manual', etsy?.receiptId ?? null, etsy?.transactionId ?? null, etsy?.quantity ?? 1, etsy?.createdAt ?? null]);
+      etsy ? 'etsy' : shop ? 'shop' : 'manual', etsy?.receiptId ?? null, etsy?.transactionId ?? null, etsy?.quantity ?? shop?.quantity ?? 1, etsy?.createdAt ?? null, shop?.contact ?? '', shop?.drawn ? JSON.stringify(shop.drawn) : null]);
   return (rows[0]?.id as string | undefined) ?? null; // null: this Etsy item is already here
 }
 

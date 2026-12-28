@@ -77,7 +77,7 @@ export function Chooser({ moments, start, first, kinds, choices, fonts, feel, te
                   <legend>{c.title}</legend>
                   {[null, ...c.labels].map(l => (
                     <label key={l ?? ''} className="chip"><input type="radio" name={c.title} checked={(changes[c.title] ?? null) === l}
-                      onChange={() => setChanges(({ [c.title]: _, ...others }) => (l ? { ...others, [c.title]: l } : others))} />{l ?? s.asShown}</label>
+                      onChange={() => setChanges(before => Object.fromEntries([...Object.entries(before).filter(([k]) => k !== c.title), ...(l ? [[c.title, l]] : [])]))} />{l ?? s.asShown}</label>
                   ))}
                 </fieldset>
               ))}

@@ -4,24 +4,14 @@ import { useEffect, useRef, useState } from 'react';
 import type { Wishes } from '@/features/orders/personalization';
 import type { Example } from '@/features/studios/examples';
 import { ExamplePicture } from '@/features/studios/pictures';
-
-interface Design { svg: string; widthMm: number; heightMm: number; texts: string[]; mirrored?: boolean; warning?: string }
-interface StudioPage {
-  ready: Promise<void>;
-  begin(options: Record<string, string>, wishes: Wishes): Promise<void> | void;
-  getState(): unknown;
-  setState(state: unknown): void;
-  useStyle(state: unknown, wishes: Wishes): string;
-  setLight?(color: string): void;
-  exportDesign(): Promise<Design> | Design;
-}
+import type { StudioPage } from '@/features/studios/studio-page';
 
 // Offered first in the colour picker: warm white, very warm, neutral white, cool white, amber, red, green, blue, purple.
 const LIGHTS = ['#ffecd1', '#ffcf94', '#fff8ef', '#e8f3ff', '#ffb347', '#ff6a5a', '#7dffa0', '#6fb4ff', '#c79bff'];
 
 // Shows a design page and saves what it makes. See studios/README.md.
-export function StudioFrame({ orderId, slug, page, options, wishes, asked, change, examples, saved, glow, usual }: {
-  orderId: string; slug: string; page: string; options: Record<string, string>; wishes: Wishes; asked: string; change: string | null; examples: Example[]; saved: { page: unknown } | null; glow: string; usual: string;
+export function StudioFrame({ orderId, slug, page, options, wishes, asked, change, examples, saved, drawn, glow, usual }: {
+  orderId: string; slug: string; page: string; options: Record<string, string>; wishes: Wishes; asked: string; change: string | null; examples: Example[]; saved: { page: unknown } | null; drawn: unknown; glow: string; usual: string;
 }) {
   const frame = useRef<HTMLIFrameElement>(null);
   const [ready, setReady] = useState(false);
@@ -55,6 +45,16 @@ export function StudioFrame({ orderId, slug, page, options, wishes, asked, chang
         await s.begin(options, wishes);
         const wanted = examples.find(e => e.title.toLowerCase() === wishes.style?.toLowerCase());
         if (wanted) start(wanted);
+        if (drawn) {
+          // It came from a stranger, so it may be damaged.
+          try {
+            s.setState(drawn);
+            setNote('This is the design that the buyer made. Check the sizes and texts.');
+          } catch {
+            await s.begin(options, wishes);
+            setProblem('The buyer’s own design could not be opened. Ask them about it.');
+          }
+        }
       }
       setReady(true);
     } catch (error) {

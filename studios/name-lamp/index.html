@@ -14,7 +14,7 @@
     <label>Name<input name="name" maxlength="40" value="Emma" required></label>
     <label>Font<select name="font" data-fonts="Pacifico"></select></label>
     <div class="two">
-      <label>Cloud width (mm)<input name="width" type="number" min="60" max="400" value="150"></label>
+      <label class="workshop">Cloud width (mm)<input name="width" type="number" min="60" max="400" value="150"></label>
       <label>Largest name width (% of the cloud)<input name="nameWidth" type="number" min="20" max="75" value="50"></label>
       <label>Largest name height (% of the cloud)<input name="nameHeight" type="number" min="10" max="50" value="30"></label>
     </div>
@@ -43,12 +43,12 @@
       <label>Move the moon up (mm, minus = down)<input name="moonUp" type="number" min="-60" max="60" step="0.5" value="0"></label>
     </div>
     <label class="tick"><input name="moon" type="checkbox" checked> Moon</label>
-    <label class="tick"><input name="tab" type="checkbox" checked> Tab for the LED stand</label>
-    <div class="two">
+    <label class="tick workshop"><input name="tab" type="checkbox" checked> Tab for the LED stand</label>
+    <div class="two workshop">
       <label>Tab width (mm)<input name="tabw" type="number" min="10" max="300" step="0.5" value="70"></label>
       <label>Tab depth (mm)<input name="tabh" type="number" min="3" max="60" step="0.5" value="16"></label>
     </div>
-    <label class="tick"><input name="mirror" type="checkbox"> Mirror, to engrave the back</label>
+    <label class="tick workshop"><input name="mirror" type="checkbox"> Mirror, to engrave the back</label>
   </form>
 </main>
 <script src="../shared/form.js"></script>

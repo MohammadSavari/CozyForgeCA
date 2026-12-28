@@ -10,13 +10,19 @@ import type { Comment, Order, OrderEvent } from './types.ts';
 // Reading orders and what belongs to them. Nothing here changes anything.
 
 const ORDER = `select o.id::text, o.product_id::text as "productId", p.name as "productName", o.source, o.etsy_receipt_id as "receiptId",
-  o.quantity, o.customer_name as "customerName", o.item, o.personalization, o.note, o.settings, o.step, o.created_at as "createdAt"
+  o.quantity, o.customer_name as "customerName", o.item, o.personalization, o.note, o.contact, o.settings, o.step, o.created_at as "createdAt"
   from orders o left join products p on p.id = o.product_id`;
 
 export async function readOrder(db: Database, id: string): Promise<Order | null> {
   if (!/^\d{1,18}$/.test(id)) return null;
   const { rows } = await db.query(`${ORDER} where o.id = $1`, [id]);
   return (rows[0] as unknown as Order | undefined) ?? null;
+}
+
+// A design that the buyer made on the website, to start from.
+export async function readDrawn(db: Database, id: string): Promise<{ studio: string; state: unknown } | null> {
+  const { rows } = await db.query('select drawn from orders where id = $1', [id]);
+  return (rows[0]?.drawn as { studio: string; state: unknown } | null | undefined) ?? null;
 }
 
 export async function readComments(db: Database, orderId: string): Promise<Comment[]> {

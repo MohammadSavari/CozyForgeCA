@@ -32,6 +32,7 @@ export const GROUPS = {
   states: 'Texts for each state',
   message: 'Message to copy',
   list: 'Order list',
+  shop: 'Shop page, and trying designs',
 } as const;
 export type Group = keyof typeof GROUPS;
 

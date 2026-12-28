@@ -12,6 +12,12 @@ Each design page is an ordinary web page in a folder here. The site shows it ins
 
 Never change a `slug` once it is used, because saved designs refer to it.
 
+## What visitors see
+
+The owner can open a design page to visitors under **Website**. They get the same page, with the class `visitor` on its body. Give everything that only the workshop needs, such as sizes, the tab and mirroring, the class `workshop`: visitors do not see it. A page that starts jobs on the server also needs its `slug` in `JOBS`, in `src/app/api/studio/[job]/route.ts`.
+
+`asks` in [index.ts](index.ts) lists what the order form of the shop page asks for.
+
 ## Rules for the drawing
 
 - One unit is one millimetre: `width="150mm"` with `viewBox="0 0 150 ..."`.

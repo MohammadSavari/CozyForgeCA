@@ -74,6 +74,11 @@ def fetch(lat, lon, r, reach=1, kind='equidistant'):
     with open(f'{path}.{os.getpid()}.tmp', 'w', encoding='utf-8') as f:
         json.dump(out, f, separators=(',', ':'))
     os.replace(f'{path}.{os.getpid()}.tmp', path)
+    try:
+        for old in sorted(os.scandir(CACHE), key=lambda f: f.stat().st_mtime)[:-300]:    # keep the newest 300 answers
+            os.remove(old.path)
+    except OSError:
+        pass                                                        # another job was tidying up too
     return out
 
 

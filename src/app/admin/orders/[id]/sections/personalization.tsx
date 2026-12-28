@@ -11,6 +11,7 @@ export function Personalization({ view }: { view: OrderView }) {
     <section className="card">
       <h2>Personalization</h2>
       <p className="pre" dir="auto">{order.personalization || 'Nothing entered.'}</p>
+      {order.contact && <p>Email: <a href={`mailto:${order.contact}`}>{order.contact}</a></p>}
       {order.note && <><h3>Private note</h3><p className="pre">{order.note}</p></>}
       <details>
         <summary>Change these details</summary>

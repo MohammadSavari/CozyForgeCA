@@ -1,6 +1,8 @@
 import { readFile, stat } from 'node:fs/promises';
 import path from 'node:path';
 import { isOwner } from '@/features/access/session';
+import { isOpen } from '@/features/settings/shop';
+import { STUDIOS } from '@/features/studios/studios';
 
 const TYPES: Record<string, string> = {
   '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8',
@@ -8,11 +10,19 @@ const TYPES: Record<string, string> = {
 };
 const root = path.join(/* turbopackIgnore: true */ process.cwd());
 
-// The files of the design pages (studios/) and the fonts (fonts/). Only for the owner.
+// Visitors get the files of the design pages that are open to them, and what those share.
+async function mayRead(folder: string) {
+  if (await isOwner()) return true;
+  const open = [];
+  for (const s of STUDIOS) if (await isOpen(s.slug)) open.push(s.page.split('/')[0]);
+  return open.length > 0 && [...open, 'shared', 'fonts', 'fonts.css'].includes(folder);
+}
+
+// The files of the design pages (studios/) and the fonts (fonts/).
 export async function GET(request: Request, { params }: RouteContext<'/studio/[...path]'>) {
   const none = () => new Response('Not found', { status: 404 });
-  if (!(await isOwner())) return none();
   const parts = (await params).path;
+  if (!(await mayRead(parts[0]!))) return none();
   if (parts.some(p => !/^[A-Za-z0-9_-][A-Za-z0-9_.-]*$/.test(p))) return none();
 
   if (parts.join('/') === 'fonts.css') {

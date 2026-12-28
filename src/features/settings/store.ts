@@ -33,6 +33,14 @@ export async function storeExamples(db: Database, arranged: { order: string[]; h
      on conflict (only_row) do update set data = settings.data || jsonb_build_object('_examples', $1::jsonb)`, [JSON.stringify(arranged)]);
 }
 
+// What visitors may use: names of design pages, and "shop". Nothing is open until the owner opens it.
+export const readOpen = (stored: Changes): string[] => (Array.isArray(stored._open) ? stored._open.filter(x => typeof x === 'string') : []);
+export async function storeOpen(db: Database, open: string[]) {
+  await db.query(
+    `insert into settings (data) values (jsonb_build_object('_open', $1::jsonb))
+     on conflict (only_row) do update set data = settings.data || jsonb_build_object('_open', $1::jsonb)`, [JSON.stringify(open)]);
+}
+
 // The logo is a file, so it is kept beside the settings rather than as one of them.
 export async function logoKey(db: Database): Promise<string | null> {
   const key = (await shopSettings(db))._logo;

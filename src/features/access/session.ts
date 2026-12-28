@@ -35,9 +35,13 @@ export async function requireCustomer(): Promise<string> {
 }
 
 // For addresses called by scripts: also refuses calls started by another website.
-export async function ownerCall(): Promise<Response | null> {
+export async function otherSite(): Promise<Response | null> {
   const site = (await headers()).get('sec-fetch-site');
-  if (site && site !== 'same-origin') return Response.json({ error: 'Not allowed' }, { status: 403 });
+  return site && site !== 'same-origin' ? Response.json({ error: 'Not allowed' }, { status: 403 }) : null;
+}
+export async function ownerCall(): Promise<Response | null> {
+  const refused = await otherSite();
+  if (refused) return refused;
   return (await isOwner()) ? null : Response.json({ error: 'Please sign in again.' }, { status: 401 });
 }
 

@@ -20,7 +20,7 @@ fieldset { display: grid; gap: 0.75rem; margin: 0; padding: 0.75rem; border: 1px
 fieldset p { margin: 0; color: #93a0ba; font-size: 13px; }
 .two { align-items: end; }
 .four { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.5rem; }
-[hidden] { display: none; }
+[hidden], .visitor .workshop { display: none !important; }
 button:disabled { opacity: 0.45; cursor: default; }
 button.on { border-color: #7aa7ff; }
 .handle { fill: transparent; cursor: grab; touch-action: none; outline: none; }

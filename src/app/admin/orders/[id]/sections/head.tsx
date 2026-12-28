@@ -18,7 +18,7 @@ export function Head({ view }: { view: OrderView }) {
           <StateBadge s={s} state={state} step={order.step} />
         </div>
         <p className="muted">
-          {[`Order #${order.id}`, order.receiptId ? `Etsy ${order.receiptId}` : '', order.productName, order.item, order.quantity > 1 ? `${order.quantity} pieces` : '', when(order.createdAt, s.zone)].filter(Boolean).join(' · ')}
+          {[`Order #${order.id}`, order.receiptId ? `Etsy ${order.receiptId}` : '', order.source === 'shop' ? 'from the shop page' : '', order.productName, order.item, order.quantity > 1 ? `${order.quantity} pieces` : '', when(order.createdAt, s.zone)].filter(Boolean).join(' · ')}
         </p>
         <Progress steps={track} now={Math.min(at, track.length - 1)} done={at >= track.length} />
         {next && <p><a className="button primary" href={next[0]}>{next[1]}</a></p>}

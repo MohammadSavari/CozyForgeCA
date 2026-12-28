@@ -8,6 +8,7 @@ import { ChoicePicture, StudioIcon } from '@/features/studios/pictures';
 import { mixed } from '@/features/studios/choosing';
 import { shopExamples } from '@/features/studios/shop-examples';
 import { FEEL, FIRST_FONTS, MOMENTS, STUDIOS } from '@/features/studios/studios';
+import { PublicLinks } from '../public-links';
 import { Chooser, type Item } from './chooser';
 
 const GROUPS = [{ slug: '', title: 'For every lamp' }, ...STUDIOS];
@@ -54,6 +55,7 @@ export default async function ExamplesPage({ searchParams }: PageProps<'/example
           );
         })}
       </details>
+      <PublicLinks here="examples" />
       <p className="row"><Link className="button" href="/">{s.enterButton}</Link></p>
       <p className="muted">Map data © <a href="https://www.openstreetmap.org/copyright" rel="noopener">OpenStreetMap contributors</a> and Natural Earth. The pictures are drawings of the engraving, not photos.</p>
     </section>

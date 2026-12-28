@@ -9,12 +9,12 @@ export function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
   const owner = request.cookies.has(OWNER_COOKIE);
   const to = (path: string) => NextResponse.redirect(new URL(path, request.url), 303);
-  if ((pathname.startsWith('/admin') || pathname.startsWith('/studio/')) && pathname !== '/admin/sign-in' && !owner) return to('/admin/sign-in');
+  if (pathname.startsWith('/admin') && pathname !== '/admin/sign-in' && !owner) return to('/admin/sign-in');
   if (pathname.startsWith('/design') && !request.cookies.has(CUSTOMER_COOKIE)) return to('/');
 
   const dev = process.env.NODE_ENV === 'development';
   const nonce = Buffer.from(crypto.randomUUID()).toString('base64');
-  // The design pages are plain web pages shown inside an owner page. They use style
+  // The design pages are plain web pages shown inside another page, for the owner or for visitors who may try them. They use style
   // attributes, and the map tiles of OpenStreetMap.
   const studio = pathname.startsWith('/studio/');
   const policy = [

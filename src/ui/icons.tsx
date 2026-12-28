@@ -23,6 +23,8 @@ const ICONS = {
   check: <path d="M8 21l8 8 16-18" />,
   key: <><circle cx="13" cy="20" r="7" /><path d="M20 20h15v6M29 20v5" /></>,
   palette: <><path d="M20 5a15 15 0 1 0 0 30c4 0 2-5 4-7s11 1 11-8A15 15 0 0 0 20 5Z" /><path d="M13 17h.1M20 12h.1M27 17h.1" /></>,
+  tag: <><path d="M6 20V7h13l15 15-13 13Z" /><circle cx="14" cy="15" r="2.500" /></>,
+  switch: <><rect x="4" y="12" width="32" height="16" rx="8" /><circle cx="28" cy="20" r="4" /></>,
   search: <><circle cx="17" cy="17" r="10" /><path d="M25 25l9 9" /></>,
 } satisfies Record<string, ReactNode>;
 export type IconName = keyof typeof ICONS;

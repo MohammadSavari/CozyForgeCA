@@ -5,13 +5,14 @@ export interface Order {
   id: string;
   productId: string | null;
   productName: string | null;
-  source: 'manual' | 'etsy';
+  source: 'manual' | 'etsy' | 'shop';
   receiptId: string | null;
   quantity: number;
   customerName: string;
   item: string;
   personalization: string;
   note: string;
+  contact: string; // of an order from the shop page
   settings: Changes;
   step: string | null;
   createdAt: Date;

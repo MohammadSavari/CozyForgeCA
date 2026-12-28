@@ -110,7 +110,7 @@ Backups older than 30 days are deleted after a new one is saved. They contain th
 
 The connection only reads. Paid orders are added once per item, and a lamp type can be linked to a listing.
 
-**Before the first customer, read Etsy's current Seller Policy** on contact outside Etsy. The customer page has no prices, payment or promotion, and the message says that replying on Etsy works too. Also mention the automatic approval in each listing.
+**Before the first customer, read Etsy's current Seller Policy** on contact outside Etsy. The page with the customer's design has no prices, payment or promotion, and the message says that replying on Etsy works too. Also mention the automatic approval in each listing.
 
 ## What the customer sees
 
@@ -127,6 +127,22 @@ On the map and sky pages, **Shape and texts** has **Move up or down** for the pi
 The page asks one easy question at a time. First who the lamp is for, then which of three lamps they like, the first marked **Our suggestion**. Then visitors type their own words and see them in five fonts, named by how they feel. Everything has an answer already, so they can skip it. At the end is a text to copy into the order. What they type stays in their browser. One button opens every option. The number of examples and all these texts are in **Settings**. See [Few choices first](studios/README.md#few-choices-first).
 
 A customer can order by the name of an example. A line such as `Style: Paris` in the order makes a new design start from that example, with the customer's own place and words.
+
+## Let visitors try the designs
+
+Under **Website**, each design page has a switch, and all of them are off at first. Switched on, visitors find it at `/try`: the same page as yours, without the settings for the workshop. Their design stays in their browser until they order it. Visitors have a limit for each hour, and their drawings wait in a queue, so they cannot keep the server busy.
+
+## Shop page
+
+`/shop` shows your own listings with photos, a price and an order form. It is off at first, too.
+
+1. Add listings under **Listings**. Without photos, a listing shows example lamps of its type.
+2. Look at the page yourself, then switch it on under **Website**.
+3. Orders arrive in the order list, marked as coming from the shop page, with the buyer's email address. If the buyer made a design, your design page opens with it.
+
+**The site takes no payment and sends no email.** You write to the buyer yourself. The text above the order button says so; change it, the currency and the other texts in **Settings**. The buyer gets a code at once, and approves the design like any other customer.
+
+**If you also sell on Etsy:** your Etsy customers visit this site too, and Etsy does not allow sellers to lead them to buy elsewhere. Read its Seller Policy before you switch the shop page on. The page with a customer's design never links to it.
 
 ## Add a design page
 
@@ -150,6 +166,7 @@ Four layers. Each uses only the ones above it, and `npm run lint` refuses anythi
 | `access/` | Codes, sessions and sign-ins |
 | `studios/` | The design pages, the examples, and the Python jobs that make laser files |
 | `products/`, `etsy/` | Lamp types, and reading orders from Etsy |
+| `listings/` | What the shop page offers, and reading what a buyer sends |
 
 | To add | Change |
 |---|---|
@@ -172,7 +189,8 @@ Files that say "No Next.js here" are tested directly. They import with relative 
 
 - A customer reaches only their own order, and only the picture, never the laser files.
 - Deleting an order deletes its files. Old database backups keep its details for up to 30 days.
-- Customer pages have no third-party scripts. The owner's map page loads map tiles from OpenStreetMap.
+- No page has third-party scripts. The map page loads map tiles from OpenStreetMap, for the owner and for visitors who may try it: OpenStreetMap then sees their network address. The page says so.
+- An order from the shop page keeps the buyer's name and email address until you delete it. Mention this in the privacy text.
 - **A place you put on a map is sent to public OpenStreetMap servers** to fetch its streets. It may be a customer's home, so mention this in the shop's privacy text. No name is sent.
 - The site keeps when each customer signed in or came back, for one year, without their network address. Mention this too.
 

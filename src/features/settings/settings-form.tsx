@@ -9,7 +9,7 @@ import { GROUPS, type Changes, type Field, type Group, type Value } from './fiel
 import { fieldOf, KEYS, type Key, type Settings } from './fields';
 import type { Level } from './store';
 
-const ICON: Record<Group, IconName> = { approval: 'heart', time: 'clock', end: 'flag', comments: 'answer', customer: 'look', access: 'key', light: 'lamp', look: 'palette', page: 'text', states: 'look', message: 'pencil', list: 'orders' };
+const ICON: Record<Group, IconName> = { approval: 'heart', time: 'clock', end: 'flag', comments: 'answer', customer: 'look', access: 'key', light: 'lamp', look: 'palette', page: 'text', states: 'look', message: 'pencil', list: 'orders', shop: 'tag' };
 
 function show(f: Field, value: Value): string {
   if (f.type === 'duration') return durationText(value as number);
