@@ -20,6 +20,7 @@ export const customerPageFields = {
   showExamples: { ...onOff('page', 'Show example lamps to visitors', true, 'A link on the sign-in page, and the page /examples.'), shopOnly: true },
   examplesTitle: { ...words('page', 'Examples: heading', 'Made for one person at a time'), shopOnly: true },
   examplesText: { ...long('page', 'Examples: explanation', 'A place, a night sky or a name, engraved in clear acrylic and lit from below. These are examples: every lamp is drawn for the person who gets it.'), shopOnly: true },
+  choicesTitle: { ...words('page', 'Examples: heading above the pictures of all choices', 'What you can choose'), shopOnly: true },
   examplesLink: { ...words('page', 'Examples: link on the sign-in page', 'See example lamps'), shopOnly: true },
   title: words('page', 'Heading', 'Your design, {name}'),
   intro: long('page', 'Explanation', 'Please check everything carefully. It will be engraved exactly as shown.'),

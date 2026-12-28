@@ -1,7 +1,7 @@
 /* eslint-disable @next/next/no-img-element -- already small, and in the shop's light: see app/examples/[picture] */
 import type { ReactNode } from 'react';
 import { Drawing } from '@/ui/icons';
-import type { Example } from './examples';
+import type { Choice, Example } from './examples';
 
 // Without an icon here, a design page gets a pencil.
 const STUDIO_ICONS: Record<string, ReactNode> = {
@@ -14,4 +14,8 @@ export const StudioIcon = ({ slug }: { slug: string }) => <Drawing>{(Object.hasO
 
 export const ExamplePicture = ({ example, small }: { example: Omit<Example, 'studio' | 'state'>; small?: boolean }) => (
   <img src={`/examples/${example.slug}${small ? '-small' : ''}.webp`} alt={example.title} width={example.width} height={example.height} loading="lazy" />
+);
+
+export const ChoicePicture = ({ choice }: { choice: Choice }) => (
+  <img src={`/examples/choice-${choice.slug}.webp`} alt={`${choice.title}: ${choice.labels.join(', ')}`} width={choice.width} height={choice.height} loading="lazy" />
 );

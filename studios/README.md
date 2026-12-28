@@ -28,6 +28,12 @@ The server converts text and lines to shapes and refuses a file that breaks a ru
 
 Use only made-up names. Never use a customer's design.
 
+## Pictures of the choices
+
+[choices.json](choices.json) lists the pictures under **What you can choose** on `/examples`: every option of one setting, side by side. Each has the `example` it starts from, `base` settings for all its cells, and a label and settings for each cell. With `field`, a test checks that no option of that field is missing.
+
+After changing a font, an option or this list, run `npm run choices`, or `npm run choices -- fonts` for one picture. It draws them with the design pages themselves and needs Chrome on this computer.
+
 ## Without the simple form
 
 A page may be anything, such as `map-sky/`. It only has to set `window.Studio`:

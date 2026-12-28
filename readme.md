@@ -49,6 +49,7 @@ With `LOCAL_DATA`, everything stays in that folder and neither Neon nor Backblaz
 | `npm run lint`, `npm run typecheck`, `npm run build` | Check the code and build the site |
 | `npm run migrate` | Creates or updates the database tables |
 | `npm run backup`, `npm run restore` | Save the database; list or restore backups |
+| `npm run choices` | Draws the pictures of all choices again. Needs Chrome |
 | `npm run etsy-sync` | Adds new Etsy orders |
 
 ## Put it online
@@ -122,6 +123,8 @@ On the map and sky pages, **Shape and texts** has **Move up or down** for the pi
 ## Example lamps
 
 `/examples` shows made-up lamps to everyone, with a link on the sign-in page. Its texts and the switch to hide it are in **Settings**, under the customer page. The same examples are beside each design page: click one to take its style. Under **Templates**, drag them into the order you like, or hide some; the first of each group stands for its lamp type. To add one, see [studios/README.md](studios/README.md#examples).
+
+Below the lamps, **What you can choose** shows every font, map shape, pin, sky layer and so on, one picture for each setting. See [studios/README.md](studios/README.md#pictures-of-the-choices).
 
 ## Add a design page
 
