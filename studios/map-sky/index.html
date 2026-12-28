@@ -72,6 +72,10 @@
   .frow b { font-weight:600; } .frow output { text-align:right; color:var(--mut); font-variant-numeric:tabular-nums; }
   @media (max-width:520px) { .frow { grid-template-columns:1fr 1fr; } }
   .grp { display:grid; gap:10px; }
+  .move { display:grid; grid-template-columns:minmax(0,1fr) 44px 44px 84px 24px; gap:8px; align-items:center; font-size:13px; }
+  .move button { min-height:40px; padding:0; font-size:15px; }
+  #chart.panel { color:#fff5e6; }
+  #chart.canDrag svg { cursor:ns-resize; }
   #cityList { border:1px solid var(--line); border-radius:10px; overflow:hidden; max-height:320px; overflow-y:auto; }
   #cityList button { display:block; width:100%; text-align:left; border-radius:0; background:var(--panel2); color:var(--fg); border:0; border-bottom:1px solid var(--line); padding:9px 11px; font-weight:400; }
   #cityList button.on, #cityList button:hover { background:var(--line); }
@@ -316,6 +320,12 @@
         <div id="msgOpts" class="grp">
           <label class="f">Message<input type="text" id="ptitle" maxlength="60" placeholder="e.g. two names"></label>
           <label class="f">Second line<input type="text" id="pline2" maxlength="90" placeholder="e.g. The night we met"></label>
+        </div>
+        <div id="moveOpts" class="grp">
+          <div class="hint"><b>Move up or down.</b> Use the arrows, type the millimetres (minus = down), or drag a part in the picture.</div>
+          <div id="moveRows" class="grp"></div>
+          <div id="moveMsg" class="hint" role="status"></div>
+          <div class="btns"><button id="moveReset" class="sec" type="button">Put everything back</button></div>
         </div>
         <div class="grp">
           <div class="btns"><button id="emoBtn" class="sec" type="button" aria-expanded="false">☺ Emoji keyboard</button></div>

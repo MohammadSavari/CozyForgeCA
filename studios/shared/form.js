@@ -7,12 +7,15 @@ function simplePage({ draw, wishes, own = [] }) {
   const form = document.getElementById('form'), said = document.getElementById('said'), picture = document.getElementById('picture');
   const fields = () => [...form.elements].filter(e => e.name);
   const values = () => Object.fromEntries(fields().map(e => [e.name, e.type === 'checkbox' ? e.checked : e.value]));
+  const starts = {};                                   // of fields that a design saved earlier does not have
+  for (const e of fields()) starts[e.name] = e.type === 'checkbox' ? e.checked : e.value;
   const set = v => { for (const e of fields()) if (e.name in v) { if (e.type === 'checkbox') e.checked = !!v[e.name]; else e.value = v[e.name]; } };
   let run = 0, timer = null;
 
   async function show() {
     const mine = ++run;
     said.textContent = 'Drawing…';
+    picture.classList.add('drawing'); // the picture on the screen is an old one now
     try {
       const design = await draw(values());
       if (mine !== run) return null; // something changed meanwhile
@@ -20,8 +23,8 @@ function simplePage({ draw, wishes, own = [] }) {
       const svg = new DOMParser().parseFromString(design.svg, 'image/svg+xml').documentElement;
       for (const e of svg.querySelectorAll('*')) {
         if (e.getAttribute('stroke') === '#ff0000') { e.setAttribute('stroke', '#8a93a8'); e.setAttribute('stroke-width', '0.4'); }
-        else if (e.hasAttribute('fill') && e.getAttribute('fill') !== 'none') e.setAttribute('fill', '#fff1c8');
-        if (e.hasAttribute('stroke') && !['none', '#8a93a8'].includes(e.getAttribute('stroke'))) e.setAttribute('stroke', '#fff1c8');
+        else if (e.hasAttribute('fill') && e.getAttribute('fill') !== 'none') e.setAttribute('fill', 'currentColor');
+        if (e.hasAttribute('stroke') && !['none', '#8a93a8'].includes(e.getAttribute('stroke'))) e.setAttribute('stroke', 'currentColor');
       }
       const shown = document.importNode(svg, true), cuts = [...shown.querySelectorAll('[stroke="#8a93a8"]')];
       picture.replaceChildren(shown);
@@ -36,10 +39,12 @@ function simplePage({ draw, wishes, own = [] }) {
     } catch (error) {
       if (mine === run) said.textContent = error.message;
       throw error;
+    } finally {
+      if (mine === run) picture.classList.remove('drawing');
     }
   }
-  const later = () => { clearTimeout(timer); timer = setTimeout(() => show().catch(() => {}), 400); };
-  form.addEventListener('input', later);
+  const later = (ms = 400) => { clearTimeout(timer); timer = setTimeout(() => show().catch(() => {}), ms); };
+  form.addEventListener('input', () => later());
   form.addEventListener('submit', e => e.preventDefault());
 
   const ready = (async () => {
@@ -65,12 +70,14 @@ function simplePage({ draw, wishes, own = [] }) {
       later();
     },
     getState: values,
-    setState(v) { set(v); later(); },
+    // The engraving is nearly white, tinted by the light, as in the customer's picture.
+    setLight(color) { picture.style.color = `color-mix(in srgb, ${color} 55%, white)`; },
+    setState(v) { set({ ...starts, ...v }); later(); },
     // The look of an example. The fields in "own", such as the name, stay as they are.
     useStyle(v, wished) {
       const now = values(), keep = wished.font ? [...own, 'font'] : own;
-      set({ ...v, ...Object.fromEntries(keep.map(k => [k, now[k]])) });
-      later();
+      set({ ...starts, ...v, ...Object.fromEntries(keep.map(k => [k, now[k]])) });
+      later(0);
       return '';
     },
     async exportDesign() {

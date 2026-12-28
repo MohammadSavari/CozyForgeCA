@@ -12,6 +12,7 @@ interface StudioPage {
   getState(): unknown;
   setState(state: unknown): void;
   useStyle(state: unknown, wishes: Wishes): string;
+  setLight?(color: string): void;
   exportDesign(): Promise<Design> | Design;
 }
 
@@ -56,10 +57,16 @@ export function StudioFrame({ orderId, slug, page, options, wishes, asked, chang
     // eslint-disable-next-line react-hooks/exhaustive-deps -- once, at the start
   }, []);
 
+  useEffect(() => {
+    if (ready) studio()?.setLight?.(color);
+  }, [ready, color]);
+
   const start = (example: Example) => {
     const s = studio()!;
-    if (before === null) setBefore(s.getState());
-    setNote(s.useStyle(example.state, wishes));
+    const had = s.getState();
+    if (before === null) setBefore(had);
+    const said = s.useStyle(example.state, wishes);
+    setNote(said || (JSON.stringify(s.getState()) === JSON.stringify(had) ? 'Your design already has this style.' : `Now in the style of “${example.title}”.`));
   };
 
   const save = async () => {
@@ -96,7 +103,7 @@ export function StudioFrame({ orderId, slug, page, options, wishes, asked, chang
         {examples.length > 0 && (
           <>
             <h2>Start from an example</h2>
-            <p className="muted">Takes its style. Names, places, dates and sizes stay as they are.</p>
+            <p className="muted">Takes its style. Your texts, places, dates and sizes stay as they are.</p>
             <div className="picks">
               {examples.map(e => <button key={e.slug} type="button" disabled={!ready || busy} onClick={() => start(e)} title={e.title}><ExamplePicture example={e} small /></button>)}
             </div>
@@ -104,7 +111,7 @@ export function StudioFrame({ orderId, slug, page, options, wishes, asked, chang
             {before !== null && <button className="link" type="button" onClick={() => { studio()!.setState(before); setBefore(null); setNote(''); }}>Back to what I had</button>}
           </>
         )}
-        <label>Light colour in the picture<input type="color" list="lights" value={color} onChange={e => setColor(e.target.value)} /></label>
+        <label>Light of the lamp<input type="color" list="lights" value={color} onChange={e => setColor(e.target.value)} /></label>
         <datalist id="lights">{LIGHTS.map(c => <option key={c} value={c} />)}</datalist>
         {color !== usual && <button className="link" type="button" onClick={() => setColor(usual)}>Use the default colour</button>}
         <label>Your words to the customer about this version<textarea value={message} onChange={e => setMessage(e.target.value)} maxLength={4000} /></label>

@@ -2,8 +2,11 @@
 * { box-sizing: border-box; }
 body { margin: 0; padding: 1rem; background: #0d1017; color: #e6ebf5; font: 15px/1.45 system-ui, sans-serif; }
 main { display: grid; gap: 1rem; }
+#picture { position: relative; color: #fff5e6; }
 @media (min-width: 44rem) { main { grid-template-columns: minmax(0, 1.2fr) minmax(20rem, 1fr); align-items: start; } #picture { position: sticky; top: 1rem; } }
 #picture { min-height: 10rem; padding: 0.5rem; border-radius: 10px; background: #14110d; }
+#picture.drawing::after { content: "Drawing…"; position: absolute; inset: 0; display: grid; place-items: center; color: #f6f0e4; font-size: 1.25rem; }
+#picture.drawing svg { opacity: 0.25; }
 #picture svg { display: block; width: 100%; height: auto; max-height: calc(100vh - 3rem); }
 form { display: grid; gap: 0.75rem; }
 label { display: grid; gap: 0.25rem; color: #93a0ba; font-size: 13px; }

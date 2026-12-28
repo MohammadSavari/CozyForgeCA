@@ -77,6 +77,9 @@ def lamp(d):
         argv = ['name_lamp', f'--name={name}', '--font', fonts[d['font']], '--width', str(number('width', 60, 400)), '--seed', str(int(number('seed', 0, 99999))),
                 '--stars', str(int(number('stars', 0, 12))), '--name-width', str(number('nameWidth', 0.2, 0.75)), '--name-height', str(number('nameHeight', 0.1, 0.5)),
                 '--tab-w', str(number('tabw', 10, 300)), '--tab-h', str(number('tabh', 3, 60)), '--no-pdf', '--no-preview', '--outdir', tmp]
+        up = {k: min(60, max(-60, float(d.get(k) or 0))) * 150 / number('width', 60, 400) for k in ('nameUp', 'moonUp')}      # mm -> design grid
+        if any(up.values()):
+            argv += ['--name-at', f'86,{62 - up["nameUp"]:.3f}', '--moon-at', f'29,{60 - up["moonUp"]:.3f}', '--inside']
         argv += [] if d['moon'] else ['--no-moon']
         argv += [] if d['tab'] else ['--no-tab']
         argv += ['--mirror'] if d['mirror'] else []

@@ -281,12 +281,58 @@
       emoji,
       panel: isPanel() ? { w: Math.max(50, +$('pw').value || 150), h: Math.max(50, +$('ph').value || 200), map: +$('pmap').value || 138, margin: 6, cut: disc || $('pcut').checked,
         disc: disc ? { d: Math.max(30, +$('diam').value || 140), tab: $('tab').checked, tabW: +$('tabw').value || 70, tabH: +$('tabh').value || 16, pos: { title: $('dpos1').value, line2: $('dpos2').value, caption: $('dpos3').value }, ang: { title: +$('dang1').value, line2: +$('dang2').value, caption: +$('dang3').value } } : null,
+        move: Object.fromEntries(Object.entries(PARTS).map(([key, id]) => [key, +$(id).value || 0])),
         finished: $('pfinished').checked, title: $('ptitle').value.trim(), line2: $('pline2').value.trim(), font: fontFor('ptitle', $('pfont').value), font2: fontFor('pline2', $('pfont2').value || $('pfont').value), capFont: fontFor('caption', 'Lato'), size: +$('psize').value / 100, size2: +$('psize2').value / 100, measure, least: $('readable').checked ? Object.fromEntries(Object.keys(LEAST).map(f => [f, least(f)])) : null } : null
     };
+  }
+  /* ---------- moving parts up and down ---------- */
+  const PARTS = { map: 'mvmap', title: 'mv1', line2: 'mv2', caption: 'mv3' };
+  const partName = key => ({ map: isMap() ? 'Map' : 'Sky', title: 'Message', line2: 'Second line', caption: 'Place & date' })[key];
+  let layout = null;                                   // moves, boxes and touching of the last drawing
+  function moveRows() {
+    const row = (name, id) => '<div class="move" id="' + id + 'w"><b></b><button type="button" class="sec" data-by="1" aria-label="' + name + ': up">▲</button><button type="button" class="sec" data-by="-1" aria-label="' + name + ': down">▼</button>'
+      + (id === 'mvall' ? '' : '<input type="number" id="' + id + '" step="0.5" value="0" aria-label="' + name + ': millimetres up"><span>mm</span>') + '</div>';
+    $('moveRows').innerHTML = row('Everything', 'mvall') + Object.entries(PARTS).map(([key, id]) => row(partName(key), id)).join('');
+    $('mvallw').querySelector('b').textContent = 'Everything';
+    $('mvallw').querySelectorAll('button').forEach(b => { b.onclick = () => {
+      if (!layout) return; const all = Object.keys(layout.moves), up = +b.dataset.by > 0;
+      const by = Math.min(1, ...all.map(key => layout.moves[key][up ? 'up' : 'down']));                  // together, so all stop when the first one is at the edge
+      all.forEach(key => { $(PARTS[key]).value = +(+$(PARTS[key]).value + (up ? by : -by)).toFixed(1); }); draw();
+    }; });
+    for (const id of Object.values(PARTS)) {
+      $(id).addEventListener('input', schedule); $(id).addEventListener('change', () => { draw(); showMoves(true); });
+      $(id + 'w').querySelectorAll('button').forEach(b => { b.onclick = () => { $(id).value = +(+$(id).value + +b.dataset.by).toFixed(1); draw(); showMoves(true); }; });
+    }
+    $('moveReset').onclick = () => { for (const id of Object.values(PARTS)) $(id).value = 0; draw(); };
+    // dragging in the picture: the text under the mouse, or else the map
+    let drag = null;
+    $('chart').addEventListener('pointerdown', e => {
+      const svg = $('chart').querySelector('svg'); if (e.pointerType === 'touch' || e.button || !svg || !layout || !isPanel()) return;      // a finger scrolls the page
+      const m = svg.getScreenCTM(), y = (e.clientY - m.f) / m.d, off = Math.abs((e.clientX - m.e) / m.a - layout.width / 2);
+      const hit = Object.keys(layout.boxes).filter(key => y > layout.boxes[key][0] - 1 && y < layout.boxes[key][1] + 1 && off < layout.boxes[key][2] + 2);
+      const key = hit.find(k => k !== 'map') || hit[0]; if (!key) return;
+      e.preventDefault(); drag = { key, y: e.clientY, mm: 1 / m.d, from: layout.moves[key].by }; $('chart').setPointerCapture(e.pointerId);
+    });
+    $('chart').addEventListener('pointermove', e => { if (drag) { $(PARTS[drag.key]).value = Math.round((drag.from - (e.clientY - drag.y) * drag.mm) * 2) / 2; schedule(); } });
+    for (const end of ['pointerup', 'pointercancel']) $('chart').addEventListener(end, () => { if (!drag) return; drag = null; draw(); showMoves(true); });
+  }
+  const touchText = () => layout ? layout.touching.map(([a, b]) => partName(a) + ' and ' + partName(b).toLowerCase()).join(', ') : '';
+  // "fix": the numbers become what was really possible
+  function showMoves(fix) {
+    if (!layout) return;
+    for (const [key, id] of Object.entries(PARTS)) {
+      const m = layout.moves[key]; $(id + 'w').classList.toggle('hide', !m); $(id + 'w').querySelector('b').textContent = partName(key);
+      if (m && fix) $(id).value = +m.by.toFixed(1);
+    }
+    $('mvallw').classList.toggle('hide', $('shape').value === 'disc');
+    $('moveMsg').textContent = (touchText() ? 'On top of each other: ' + touchText() + '. ' : '')
+      + ($('shape').value === 'disc' ? 'On a disc, the picture gets smaller when it is moved, and curved texts stay on the edge.' : 'Leave room at the bottom for the part that goes into the stand.');
+    $('moveMsg').style.color = touchText() ? 'var(--acc2)' : '';
   }
   let timer = null, waitingForMap = false, mapProblem = '';
   function schedule() { clearTimeout(timer); timer = setTimeout(draw, 70); }
   function draw() {
+    layout = null;                                     // until there is a drawing: a map may still be loading
     if (!SKY) return;
     const S = readState();
     if (!isFinite(S.lat) || !isFinite(S.lon) || !isFinite(S.jd)) { $('info').textContent = 'Enter a valid latitude, longitude, date and time.'; return; }
@@ -294,6 +340,7 @@
     if (waiting) { $('info').textContent = ''; $('chart').innerHTML = '<div id="loading">Loading the streets from OpenStreetMap…</div>'; return; }
     $('limitWrap').classList.toggle('hide', S.mode !== 'polar');
     const r = render(S);
+    layout = S.panel ? { moves: r.info.moves, boxes: r.info.boxes, touching: r.info.touching, width: r.info.width } : null; showMoves(false); $('chart').classList.toggle('canDrag', !!layout);
     const bad = S.theme === 'laser' ? [...new Set(EMO_FIELDS.flatMap(id => Array.from(Sky.cleanEmoji($(id).value)).filter(ch => Sky.isEmoji(ch) && !(emoji && emoji[ch]))))] : [];
     $('emoWarn').textContent = bad.length ? 'No engraving shape for ' + bad.join(' ') + ', so it is left out. Pick one from the emoji keyboard.' : '';
     $('chart').classList.toggle('panel', !!S.panel);
@@ -355,7 +402,7 @@
     findZone(); tabs(); pinIcon(); showPin(true); schedule();
   }
   function setState(s) {
-    setValues(s.values); P = s.places.map(p => ({ ...p })); act = Math.min(s.act, P.length - 1); pinEmo = [...s.pinEmo];
+    setValues({ ...Object.fromEntries(Object.values(PARTS).map(id => [id, 0])), ...s.values }); P = s.places.map(p => ({ ...p })); act = Math.min(s.act, P.length - 1); pinEmo = [...s.pinEmo];
     const p = P[act]; $('lat').value = p.lat; $('lon').value = p.lon; $('pname').value = p.name; nameEdited = p.edited; $('place').value = ''; $('gmap').value = '';
     refresh();
   }
@@ -363,14 +410,21 @@
   const OWN = ['ptitle', 'pline2', 'caption', 'date', 'time', 'tzmode', 'tzoff', 'pw', 'ph', 'pmap', 'diam', 'tabw', 'tabh', 'pcut', 'mirror'];
   let lent = [];                                       // places that came with an example
   const isLent = p => lent.some(q => q.lat === p.lat && q.lon === p.lon);
+  let lentTexts = {};                                  // the message and second line that came with an example
+  const TEXTS = ['ptitle', 'pline2'], isLentText = k => !!lentTexts[k] && $(k).value === lentTexts[k];
   function useStyle(s, wishes) {
     const now = getState();
+    for (const k of TEXTS) if (isLentText(k)) now.values[k] = '';
+    // Without any text, the lettering of the example could not be seen.
+    lentTexts = TEXTS.some(k => now.values[k].trim()) ? {} : Object.fromEntries(TEXTS.map(k => [k, s.values[k]]));
+    Object.assign(now.values, lentTexts);
     now.places = now.places.filter(p => !isLent(p));
     const kept = Object.fromEntries((wishes.font ? [...OWN, 'pfont'] : OWN).map(k => [k, now.values[k]]));
     const more = s.places.slice(now.places.length);
     lent = more;
     setState({ ...s, values: { ...s.values, ...kept }, places: [...now.places, ...more], act: more.length ? 1 : 0 });
-    return more.length ? 'This example has two places. Set place 2 now: it still shows ' + more[0].name + '.' : '';
+    return [TEXTS.some(isLentText) ? 'The message and second line are from the example. Write your own under “Shape and texts”.' : '',
+      more.length ? 'This example has two places. Set place 2 now: it still shows ' + more[0].name + '.' : ''].filter(Boolean).join(' ');
   }
   /* a new design: the starting options of the lamp type, then what the customer wrote */
   async function begin(options, wishes) {
@@ -396,7 +450,8 @@
     const S = readState(); if (!S.panel) throw new Error('Only the laser style can be saved.');
     S.forExport = true; const r = render(S), low = $('readMsg').textContent.match(/Too small now: [^.]*(?:\.\d[^.]*)*/);
     return { svg: '<?xml version="1.0" encoding="UTF-8"?>\n' + r.svg, mirrored: S.mirror, widthMm: S.panel.disc ? r.info.width : S.panel.w, heightMm: S.panel.disc ? r.info.height : S.panel.h,
-      texts: [S.panel.title, S.panel.line2, S.layers.caption && !(S.panel.disc && S.panel.disc.pos.caption === 'off') ? S.caption : ''].filter(Boolean), warning: [$('emoWarn').textContent, low ? low[0] + '.' : ''].filter(Boolean).join(' ') };
+      texts: [S.panel.title, S.panel.line2, S.layers.caption && !(S.panel.disc && S.panel.disc.pos.caption === 'off') ? S.caption : ''].filter(Boolean), warning: [TEXTS.some(isLentText) ? 'The lamp still has words from the example: ' + TEXTS.filter(isLentText).map(k => '“' + lentTexts[k] + '”').join(' and ') + '.' : '',
+        P.some(isLent) ? 'Place 2 is still the one from the example.' : '', touchText() ? 'On top of each other: ' + touchText() + '.' : '', $('emoWarn').textContent, low ? low[0] + '.' : ''].filter(Boolean).join(' ') };
   }
 
   /* ---------- wiring ---------- */
@@ -408,6 +463,7 @@
     } else { $('date').value = now.getFullYear() + '-' + pad(now.getMonth() + 1) + '-' + pad(now.getDate()); $('time').value = pad(now.getHours()) + ':' + pad(now.getMinutes()); }
   }
   function wire() {
+    moveRows();
     $('place').addEventListener('input', () => { hits = searchCity($('place').value); hit = hits.length ? 0 : -1; listCities(); });
     $('place').addEventListener('focus', () => $('place').select());
     $('place').addEventListener('blur', () => { hits = []; listCities(); });
@@ -472,11 +528,13 @@
     fontsReady = Promise.all(Object.values(FONTS).flatMap(g => Object.keys(g)).map(f => document.fonts.load('20px "' + f + '"', f === 'Amiri' ? 'Aس' : 'A')));
     await Promise.all([loadCities(), fontsReady]); loadFonts(); try { LEAST = await (await fetch('font_limits.json')).json(); } catch (e) { /* 4 mm for all */ }
     $(new URLSearchParams(location.search).get('art') === 'sky' ? 'art-sky' : 'art-map').checked = true; document.body.classList.toggle('map', isMap());
-    $('place').value = 'Ottawa'; $('lat').value = 45.4215; $('lon').value = -75.6972; $('pname').value = 'Ottawa'; findZone();
+    $('place').value = 'CN Tower, Toronto'; $('lat').value = 43.6426; $('lon').value = -79.3871; $('pname').value = 'CN Tower, Toronto'; findZone();
     $('date').value = new Date().toISOString().slice(0, 10); $('time').value = '22:00'; $('tzoff').disabled = true;
     applyStyleDefaults(); keep(); startPick(); pinIcon(); wire(); tabs(); emojiReady = loadEmoji(); await emojiReady;
   }
   const ready = fetch('sky.json').then(r => r.json()).then(j => { SKY = j; return start(); });
   ready.catch(e => { $('chart').innerHTML = '<div id="loading"></div>'; $('loading').textContent = 'The design page could not be loaded. ' + e; });
-  window.Studio = { ready, begin, getState, setState, useStyle, exportDesign };
+  // the engraving is nearly white, tinted by the light, as in the customer's picture
+  const setLight = color => { $('chart').style.color = 'color-mix(in srgb, ' + color + ' 55%, white)'; };
+  window.Studio = { ready, begin, setLight, getState, setState, useStyle, exportDesign };
 })();

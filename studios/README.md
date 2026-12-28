@@ -39,6 +39,7 @@ A page may be anything, such as `map-sky/`. It only has to set `window.Studio`:
 | `getState()` | Returns everything needed to open the design again, as plain data |
 | `setState(state)` | Opens a saved design |
 | `useStyle(state, wishes)` | Takes the look of an example and keeps the texts, places and sizes. Returns a note for the owner, or nothing |
+| `setLight(color)` | Optional. Shows the preview in this light |
 | `exportDesign()` | Returns `{ svg, widthMm, heightMm, texts, mirrored, warning }`, or a promise of it |
 
 Scripts must be in their own files, because the site does not allow scripts inside a page.

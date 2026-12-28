@@ -482,6 +482,9 @@ function render(S, SKY) {
    pos = { title, line2, caption }: 'top' / 'bottom' = curved along the edge, 'ring' = the same at angle ang[key] (degrees clockwise from the top), 'below' = straight under the map, 'neck' = on a taller neck between
    disc and stand; caption (place and date) also 'off'. The map stays in the centre of the disc and
    gets as big as the texts allow.
+   S.panel.move = { map, title, line2, caption }: mm moved up (+) or down (-). Straight texts and the map only: a curved text stays on its edge, and
+   curved place/date goes with the map. Nothing leaves the acrylic; on a disc the map gets smaller to make room.
+   info.moves = { key: { by, up, down } }: what was really moved, and how much further it could go; info.boxes = { key: [top, bottom, half width] } in mm; info.touching = [[text, other], ...].
    S.street = { data, radius, ... }: a street map (map.js) takes the place of the sky chart. */
 /* Emojis are engraved as single-colour shapes. S.emoji = { char: [path, advance] } in em units, y down (fonts/make_emoji.py). */
 const EMO_RE = /[\u2190-\u2BFF]|(?![0-9#*\u00A9\u00AE\u2122])\p{Extended_Pictographic}/u;
@@ -533,6 +536,12 @@ function drawPanel(S, SKY) {
   const widths = (t, f) => textRuns(t, emo).map(r => Object.assign(r, { w: r.e ? emo[r.e][1] : measureText(r.t, f) }));
   const measure = (t, f) => widths(t, f).reduce((s, r) => s + r.w, 0);
   let txt = '', moved = [];
+  const moves = {}, boxes = {}, EDGE = 3;              // never closer to the edge of the acrylic than this, unless it already was
+  const shift = (key, y0, y1, half) => {               // -> mm to add to y
+    const up = max(0, y0 - EDGE), down = max(0, (disc ? disc.d : H) - EDGE - y1), dy = max(-up, min(down, -(+(p.move || {})[key] || 0)));
+    moves[key] = { by: -dy || 0, up: up + dy, down: down - dy }; boxes[key] = [y0 + dy, y1 + dy, half]; return dy;
+  };
+  const shiftLine = (q, base) => base + shift(q.key, base - 0.8 * q.size, base + 0.28 * q.size, measure(q.t, q.f) * q.size / 2);
   const layers = Object.assign({}, S.layers, { caption: 0 }), text = {};      // text = {title, line2, caption, labels}: final sizes in mm
   const glyph = (e, tf, size, c) => `<path transform="${tf} scale(${f3(size)})" d="${emo[e][0]}" fill="${c || PANEL.text}"/>`;
   const attrs = q => `font-size="${f2(q.size)}" font-family="${esc(q.f)}" fill="${q.c || PANEL.text}"`;
@@ -580,7 +589,8 @@ function drawPanel(S, SKY) {
     rows.forEach(q => { q.size *= fit; });
     if (!rows.length) skyY = H / 2;                    // no message: map in the middle
     let y = top + max(0, (free - rows.reduce((s, q) => s + q.size * 1.45, 0)) / 2);
-    for (const q of rows) { straight(q, y + q.size * 1.05); y += q.size * 1.45; text[q.key] = q.size; }
+    skyY += shift('map', skyY - D / 2, skyY + D / 2, D / 2);
+    for (const q of rows) { straight(q, shiftLine(q, y + q.size * 1.05)); y += q.size * 1.45; text[q.key] = q.size; }
     if (curved) curveCap(skyY, false);
   } else {
     const R = disc.d / 2, edge = max(2, 0.035 * R), pos = Object.assign({ title: 'top', line2: 'bottom', caption: 'bottom' }, disc.pos), at = { top: [], bottom: [], ring: [], below: [], neck: [] };
@@ -636,6 +646,7 @@ function drawPanel(S, SKY) {
       return true;
     };
     const height = rows => rows.reduce((s, q) => s + q.size * 1.3, 0);
+    const dMap = shift('map', EDGE + 0.4 * R, 2 * R - EDGE - 0.4 * R, 0); skyY = R + dMap;      // at most 60 % of the way to the edge
     if (at.below.length) {
       at.below.forEach(q => shrink(q, 2 * (R - edge)));
       const lift = at.bottom.length && cos(span) > 0.8;  // straight text goes above the raised ends of a short curved line; under a long one it is narrowed instead
@@ -649,15 +660,15 @@ function drawPanel(S, SKY) {
         return false;
       };
       while (y1 > 1.3 * R && hits()) y1 -= 0.01 * R;
-      k = min((R - y0) / ut, (y1 - R - 0.03 * R - height(at.below)) / ub);
-      while (k > 0.2 && !clear(k, 0, true)) k *= 0.99;
+      k = max(0.2, min((skyY - y0) / ut, (y1 - skyY - 0.03 * R - height(at.below)) / ub));
+      while (k > 0.2 && !clear(k, dMap, true)) k *= 0.99;
       const r1 = at.bottom.length && !lift ? rb : R - edge; let y = skyY + ub * k + 0.03 * R; y += max(0, (y1 - y - height(at.below)) / 2);
       for (const q of at.below) {
-        const low = y + q.size * 1.2, half = sqrt(max(0, r1 * r1 - max(0, low - R) ** 2));
-        shrink(q, 2 * max(half, tab && !at.bottom.length ? tab.w / 2 - edge : 0)); straight(q, y + q.size); y += q.size * 1.3;
+        const dy = shiftLine(q, y + q.size) - y - q.size, low = max(y + dy + q.size * 1.2 - R, R - y - dy - q.size * 0.2), half = sqrt(max(0, r1 * r1 - max(0, low) ** 2));
+        shrink(q, 2 * max(half, tab && !at.bottom.length && !dy ? tab.w / 2 - edge : 0)); boxes[q.key][2] = measure(q.t, q.f) * q.size / 2; straight(q, y + dy + q.size); y += q.size * 1.3;
       }
     } else {                                           // the biggest map that fits
-      let hi = R / 30; k = 0; for (let i = 0; i < 16; i++) { const q = (k + hi) / 2; if (clear(q, 0)) k = q; else hi = q; }
+      let hi = R / 30; k = 0; for (let i = 0; i < 16; i++) { const q = (k + hi) / 2; if (clear(q, dMap)) k = q; else hi = q; }
     }
     if (at.neck.length) {
       let y = 2 * R;
@@ -668,6 +679,19 @@ function drawPanel(S, SKY) {
     if (cap === 'top' || cap === 'bottom') curveCap(skyY, cap === 'top');
   }
   if (p.dry) return { info: { text } };                  // only the text sizes were asked for
+  if (disc) { const r = (form ? 33.5 : uc) * k; boxes.map = [skyY - r, skyY + r, r]; }
+  // which texts lie on another one or on the map
+  const touching = [], lines = Object.keys(boxes).filter(key => key !== 'map');
+  const rims = !form ? null : (S.street.maps || []).length > 1 ? [form.slice(0, form.length / 2), form.slice(form.length / 2)] : [form];
+  const within = (x, y, poly) => { let odd = false; for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) { const [a, b] = poly[i], [c, d] = poly[j]; if (b > y !== d > y && x < (c - a) * (y - b) / (d - b) + a) odd = !odd; } return odd; };
+  lines.forEach((key, i) => {
+    const [y0, y1, half] = boxes[key];
+    for (const other of lines.slice(i + 1)) if (min(y1, boxes[other][1]) - max(y0, boxes[other][0]) > 0.5) touching.push([key, other]);
+    for (let n = 0; n < 63; n++) {                     // points all over the text
+      const x = half * (n % 21 / 10 - 1), y = y0 + (y1 - y0) * Math.floor(n / 21) / 2 - skyY;
+      if (rims ? rims.some(r => within(x / k, y / k, r)) : hypot(x, y) < boxes.map[2] - 0.5) { touching.push([key, 'map']); break; }
+    }
+  });
   if (S.street) S = Object.assign({}, S, { street: Object.assign({}, S.street, { k }) });
   const r = S.street ? SM.render(S) : render(Object.assign({}, S, { theme: 'laser', cut: false, mirror: false, layers, labelScale: lab }), SKY);
   const sky = r.svg.replace(/^<svg[^>]*>/, '').replace(/<\/svg>$/, '').replace(/<defs>.*?<\/defs>/, '')
@@ -680,12 +704,13 @@ function drawPanel(S, SKY) {
   let bg = '';
   const outline = a => disc ? `<path d="${discOutline(disc.d, tab)}" ${a}/>` : `<rect width="${W}" height="${H}" ${a}/>`;
   if (p.finished && !S.forExport) {
-    art = art.split(PANEL.sky).join('#ffe6c4').split(PANEL.text).join('#ffe6c4').split('"#fff"').join('"#14110d"');
-    bg = outline(disc ? 'fill="#14110d" stroke="#5a4a38" stroke-width="0.4"' : 'fill="#14110d"');
+    // the page sets the colour of the light
+    art = art.split(PANEL.sky).join('currentColor').split(PANEL.text).join('currentColor').split('"#fff"').join('"#14110d"');
+    bg = outline(disc ? 'fill="#14110d" stroke="currentColor" stroke-opacity="0.35" stroke-width="0.4"' : 'fill="#14110d"');
   }
   const cut = p.cut ? `<g id="CUT">${outline(`fill="none" stroke="${PANEL.cut}" stroke-width="${S.forExport ? PANEL.hairline : 0.4}"`)}</g>` : '';
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${-pad} ${-pad} ${PW} ${PH}" width="${PW}mm" height="${PH}mm">${bg}${art}${cut}</svg>`;
-  return { svg, info: Object.assign({}, r.info, { map: D, tab, width: W, height: f2(H), moved, ring: 67 * k, text: S.street ? text : Object.assign(text, { labels: 2.6 * lab * k }) }) };
+  return { svg, info: Object.assign({}, r.info, { map: D, tab, width: W, height: f2(H), moved, moves, boxes, touching, ring: 67 * k, text: S.street ? text : Object.assign(text, { labels: 2.6 * lab * k }) }) };
 }
 
 const API = { render, renderPanel, isEmoji, cleanEmoji, THEMES, jdFromMs, utcMs, tzOffsetMin, gmstDeg, bodiesAt, precMatrix, _internals: { vec, mulv } };

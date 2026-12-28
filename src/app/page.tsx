@@ -10,7 +10,7 @@ import { LaserScene } from '@/ui/laser';
 import { enter } from './actions';
 import { EnterForm } from './enter-form';
 
-const TEASER = ['paris', 'olivia', 'wedding', 'flight'].flatMap(slug => EXAMPLES.filter(e => e.slug === slug));
+const TEASER = ['toronto', 'olivia', 'wedding', 'flight'].flatMap(slug => EXAMPLES.filter(e => e.slug === slug));
 
 export default async function EnterPage({ searchParams }: PageProps<'/'>) {
   // A new link may be for another order, so "?new" always shows this page.

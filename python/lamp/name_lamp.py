@@ -15,7 +15,7 @@ Licence note: the Windows fonts are fine for a prototype, but for lamps you SELL
     python tools/name_lamp.py --name "Emma Rose" --font segoe-script-bold --seed 7 --width 140
     python tools/name_lamp.py --name Leo --font C:/fonts/Pacifico-Regular.ttf --no-moon --stars 30
 """
-import argparse, math, os, random, sys
+import argparse, math, os, random, re, sys
 
 import cv2
 import numpy as np
@@ -107,6 +107,21 @@ def star_path(cx, cy, R, rot=0.0, ratio=0.5, soft=0.2):
         s1 = (px + soft * (b[0] - px), py + soft * (b[1] - py))
         d.append(('M' if i == 0 else 'L') + f'{s0[0]:.3f} {s0[1]:.3f}Q{px:.3f} {py:.3f} {s1[0]:.3f} {s1[1]:.3f}')
     return ''.join(d) + 'Z'
+
+
+def path_points(d):
+    """the points of a path of absolute M L H V Q C Z, control points included"""
+    pts, x, y = [], 0.0, 0.0
+    for c, args in re.findall(r'([MLHVQCZ])([^MLHVQCZ]*)', d):
+        v = [float(n) for n in re.findall(r'-?\d*\.?\d+', args)]
+        if c in 'HV':
+            for n in v:
+                x, y = (n, y) if c == 'H' else (x, n)
+                pts.append((x, y))
+        elif v:
+            pts += zip(v[::2], v[1::2])
+            x, y = pts[-1]
+    return np.array(pts)
 
 
 def dot_path(cx, cy, r):
@@ -215,6 +230,7 @@ def main():
     ap.add_argument('--tab-h', type=float, default=24.0, help="tab depth, mm - match the stand's slot [24]")
     ap.add_argument('--fillet', type=float, default=2.0, help='radius of concave corners (between bumps, at the tab shoulders), mm [2]')
     ap.add_argument('--margin', type=float, default=5.0, help='blank page margin around the cut, mm [5]')
+    ap.add_argument('--inside', action='store_true', help='stop when the name or the moon comes closer than 2 mm to the edge of the cloud')
     ap.add_argument('--mirror', action='store_true', help='mirror left-right for engraving on the back of the acrylic (writes *_panel_mirror.*)')
     ap.add_argument('--name-color', default=lasercolors.PALETTE[0][0], help='NAME layer colour [blue]')
     ap.add_argument('--sky-color', default=lasercolors.PALETTE[1][0], help='SKY layer colour (moon, stars) [green]')
@@ -255,6 +271,18 @@ def main():
         r1 = a.moon_r * s
         sky.append(crescent_path(gx(mx), gx(my), r1, r1 * 0.84, r1 * 0.42, math.radians(-35)))
         avoid.append((gx(mx), gx(my), r1))
+    if a.inside:                                                           # they were moved: not over the edge, nor down into the tab
+        dist = cv2.distanceTransform((mask > 127).astype(np.uint8), cv2.DIST_L2, 5) / PPM
+
+        def fits(d, cx, cy, w, h):                                          # the drawn shape itself, because its box has empty corners
+            pts = path_points(d)
+            x = np.clip((pts[:, 0] * PPM).astype(int), 0, mask.shape[1] - 1)
+            y = np.clip((pts[:, 1] * PPM).astype(int), 0, mask.shape[0] - 1)
+            return cy - h / 2 >= off and cy + h / 2 <= off + bodyH and dist[y, x].min() >= 2
+        if not fits(name_d, gx(nx), gx(ny), nw, nh):
+            raise SystemExit('The name would leave the cloud there. Move it less, or make it smaller.')
+        if a.moon and not fits(sky[0], gx(mx), gx(my), 2 * r1, 2 * r1):
+            raise SystemExit('The moon would leave the cloud there. Move it less.')
     # avoid the lettering: a few circles along its length (a rounded band, not the whole bounding box)
     k = max(2, int(nw / (nh * 0.6)))
     for i in range(k + 1):
