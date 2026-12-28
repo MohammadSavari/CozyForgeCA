@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { StudioFrame } from '@/components/studio-frame';
 import { db } from '@/lib/db';
+import { EXAMPLES } from '@/lib/examples';
 import { orderSettings, readDesigns, readOrder } from '@/lib/orders';
 import { readWishes } from '@/lib/personalization';
 import { readProducts } from '@/lib/products';
@@ -27,7 +28,7 @@ export default async function DesignPage({ params, searchParams }: PageProps<'/a
     <div className="stack wide">
       <div className="row between"><h1>{studio.title} for {order.customerName}</h1><Link className="button" href={`/admin/orders/${id}`}>Back to the order</Link></div>
       <StudioFrame key={`${page}-${String(from)}`} orderId={id} slug={page} page={studio.page} options={product?.studio === page ? product.options : {}}
-        wishes={readWishes(order.personalization)} asked={order.personalization} saved={saved ?? null} glow={glow} usual={usual} />
+        wishes={readWishes(order.personalization)} asked={order.personalization} saved={saved ?? null} examples={EXAMPLES.filter(e => e.studio === page)} glow={glow} usual={usual} />
     </div>
   );
 }

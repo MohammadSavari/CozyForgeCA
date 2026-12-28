@@ -9,7 +9,7 @@ This is an independent project. The term "Etsy" is a trademark of Etsy, Inc. Thi
 ## How an order goes
 
 1. **Order:** add it by hand, or let Etsy sync add it.
-2. **Design:** choose a design page or upload files. Every save is a new version that can be opened again.
+2. **Design:** choose a design page, start from an example if you like, or upload files. Every save is a new version that can be opened again.
 3. **Send:** copy the ready-made message into Etsy, then press **I sent it**. The time starts then.
 4. **Customer:** opens the link or enters the code, then approves or asks for a change.
 5. **Laser:** the PDF of the approved version is marked ready. Print it at actual size.
@@ -107,6 +107,10 @@ Backups older than 30 days are deleted after a new one is saved. They contain th
 The connection only reads. Paid orders are added once per item, and a lamp type can be linked to a listing.
 
 **Before the first customer, read Etsy's current Seller Policy** on contact outside Etsy. The customer page has no prices, payment or promotion, and the message says that replying on Etsy works too. Also mention the automatic approval in each listing.
+
+## Example lamps
+
+`/examples` shows made-up lamps to everyone, with a link on the sign-in page. Its texts and the switch to hide it are in **Settings**, under the customer page. The same examples are beside each design page: click one to take its style. To add one, see [studios/README.md](studios/README.md#examples).
 
 ## Add a design page
 

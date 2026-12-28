@@ -1,8 +1,9 @@
 /* For simple design pages. Every field of the form with a name is saved and opened again by itself.
 
    simplePage({ draw(values) -> { svg, texts } or a promise of it (also widthMm and heightMm if the cut line does not show the size), wishes(wishes) -> { field: value } })
+   "own" lists the fields that an example never replaces: names, sizes.
    The page needs <div id="picture">, <form id="form"> and <p id="said">. */
-function simplePage({ draw, wishes }) {
+function simplePage({ draw, wishes, own = [] }) {
   const form = document.getElementById('form'), said = document.getElementById('said'), picture = document.getElementById('picture');
   const fields = () => [...form.elements].filter(e => e.name);
   const values = () => Object.fromEntries(fields().map(e => [e.name, e.type === 'checkbox' ? e.checked : e.value]));
@@ -65,6 +66,13 @@ function simplePage({ draw, wishes }) {
     },
     getState: values,
     setState(v) { set(v); later(); },
+    // The look of an example. The fields in "own", such as the name, stay as they are.
+    useStyle(v, wished) {
+      const now = values(), keep = wished.font ? [...own, 'font'] : own;
+      set({ ...v, ...Object.fromEntries(keep.map(k => [k, now[k]])) });
+      later();
+      return '';
+    },
     async exportDesign() {
       clearTimeout(timer);
       const design = await show();

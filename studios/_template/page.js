@@ -1,4 +1,7 @@
 simplePage({
+  // Fields that an example never replaces
+  own: ['text', 'width', 'height'],
+
   // What the customer wrote ({ name, place, date, time, message, second, font }) -> your fields
   wishes: w => ({ ...((w.message || w.name) && { text: w.message || w.name }), ...(w.font && { font: w.font }) }),
 

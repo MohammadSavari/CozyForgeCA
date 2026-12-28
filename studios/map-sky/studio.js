@@ -359,6 +359,19 @@
     const p = P[act]; $('lat').value = p.lat; $('lon').value = p.lon; $('pname').value = p.name; nameEdited = p.edited; $('place').value = ''; $('gmap').value = '';
     refresh();
   }
+  /* the look of an example, with the texts, places, dates and sizes that are here already */
+  const OWN = ['ptitle', 'pline2', 'caption', 'date', 'time', 'tzmode', 'tzoff', 'pw', 'ph', 'pmap', 'diam', 'tabw', 'tabh', 'pcut', 'mirror'];
+  let lent = [];                                       // places that came with an example
+  const isLent = p => lent.some(q => q.lat === p.lat && q.lon === p.lon);
+  function useStyle(s, wishes) {
+    const now = getState();
+    now.places = now.places.filter(p => !isLent(p));
+    const kept = Object.fromEntries((wishes.font ? [...OWN, 'pfont'] : OWN).map(k => [k, now.values[k]]));
+    const more = s.places.slice(now.places.length);
+    lent = more;
+    setState({ ...s, values: { ...s.values, ...kept }, places: [...now.places, ...more], act: more.length ? 1 : 0 });
+    return more.length ? 'This example has two places. Set place 2 now: it still shows ' + more[0].name + '.' : '';
+  }
   /* a new design: the starting options of the lamp type, then what the customer wrote */
   async function begin(options, wishes) {
     const has = f => Object.values(FONTS).some(g => f in g);
@@ -465,5 +478,5 @@
   }
   const ready = fetch('sky.json').then(r => r.json()).then(j => { SKY = j; return start(); });
   ready.catch(e => { $('chart').innerHTML = '<div id="loading"></div>'; $('loading').textContent = 'The design page could not be loaded. ' + e; });
-  window.Studio = { ready, begin, getState, setState, exportDesign };
+  window.Studio = { ready, begin, getState, setState, useStyle, exportDesign };
 })();

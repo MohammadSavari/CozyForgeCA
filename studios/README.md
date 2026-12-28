@@ -22,6 +22,12 @@ Never change a `slug` once it is used, because saved designs refer to it.
 
 The server converts text and lines to shapes and refuses a file that breaks a rule.
 
+## Examples
+
+[examples.json](examples.json) lists the examples shown beside the design page and in the public gallery. Each has a `slug`, the `studio` it belongs to, a `title`, a `text` and the `state` that `getState()` returns. Its picture is `public/examples/<slug>.webp`.
+
+Use only made-up names. Never use a customer's design.
+
 ## Without the simple form
 
 A page may be anything, such as `map-sky/`. It only has to set `window.Studio`:
@@ -32,6 +38,7 @@ A page may be anything, such as `map-sky/`. It only has to set `window.Studio`:
 | `begin(options, wishes)` | Starts a new design from the lamp type's options and what the customer wrote |
 | `getState()` | Returns everything needed to open the design again, as plain data |
 | `setState(state)` | Opens a saved design |
+| `useStyle(state, wishes)` | Takes the look of an example and keeps the texts, places and sizes. Returns a note for the owner, or nothing |
 | `exportDesign()` | Returns `{ svg, widthMm, heightMm, texts, mirrored, warning }`, or a promise of it |
 
 Scripts must be in their own files, because the site does not allow scripts inside a page.
