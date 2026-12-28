@@ -2,6 +2,9 @@ import { DAY, choice, duration, onOff, type Field } from '../field-types.ts';
 
 // Time, approval, comments and access: what the rules in features/orders/rules.ts decide with.
 export const approvalFields = {
+  needsApproval: onOff('approval', 'The customer approves the design', true, 'Off: the design is final as soon as you confirm it, and the customer only looks at it. A design that is already waiting for an answer keeps waiting; you can approve it yourself on its order.'),
+  lateComments: onOff('approval', 'The customer can comment after approval', true, 'Also when no approval is needed. A change here also counts for designs that are already approved.'),
+
   limit: duration('time', 'How long the customer has', DAY),
   startsAt: choice('time', 'The time starts', { sent: 'when I send the design', opened: 'when the customer first opens it' }, 'sent'),
   skipWeekends: onOff('time', 'Weekends do not count', false),
@@ -26,7 +29,6 @@ export const approvalFields = {
   undoFor: duration('customer', 'How long they can undo it', 60),
   checklist: { type: 'lines', group: 'customer', label: 'To tick before approving, one per line', start: ['I checked the spelling, names and dates.'], max: 10 },
   showOld: onOff('customer', 'Can see earlier versions', true),
-  lateComments: onOff('customer', 'Can comment after approval', true),
 
   codeDays: { type: 'number', group: 'access', label: 'Days the code works after approval', start: 90, min: 0, max: 3650, hint: '0 = always' },
   sessionDays: { type: 'number', group: 'access', label: 'Days a customer stays signed in', start: 30, min: 1, max: 365, shopOnly: true },

@@ -27,7 +27,7 @@ export default async function OrderSettings({ params }: PageProps<'/admin/orders
       <h1>Settings for {order.customerName}</h1>
       <p>These apply to this order only, from the next version you send. For a design already sent, use the time controls on the <Link href={`/admin/orders/${id}`}>order page</Link>.</p>
       <SettingsForm action={saveSettings} level="order" id={id} own={clean(order.settings) as Changes} defaults={resolve(ofShop, ofProduct)} sources={sources}
-        groups={['light', 'time', 'end', 'comments', 'customer', 'access', 'page', 'states', 'message']} />
+        groups={['approval', 'light', 'time', 'end', 'comments', 'customer', 'access', 'page', 'states', 'message']} />
     </>
   );
 }

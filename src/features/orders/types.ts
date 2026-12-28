@@ -51,5 +51,11 @@ export interface OrderEvent {
   at: Date;
 }
 
+// What the customer asked to change in the version they see, unless it was approved since.
+export function changeAsked(design: Design | null, comments: Comment[]): string | null {
+  if (!design || design.review?.decision === 'approved') return null;
+  return comments.filter(c => c.kind === 'change' && c.number === design.number).at(-1)?.body ?? null;
+}
+
 export type State = 'design' | 'waiting' | 'changes' | 'expired' | 'approved';
 export const stateOf = (v: Review | null): State => (!v ? 'design' : v.decision ?? 'waiting');

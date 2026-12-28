@@ -3,7 +3,9 @@ import { db } from '@/core/db';
 import { download, typeOf } from '@/core/files';
 import { customerOrder, isOwner } from '@/features/access/session';
 import { currentDesign, orderOfDesign, readDesigns } from '@/features/orders/designs';
-import { readOrder } from '@/features/orders/read';
+import { orderSettings, readOrder } from '@/features/orders/read';
+import { glowOf, madeWith } from '@/features/studios/light';
+import { litPicture } from '@/features/studios/lit-picture';
 
 const none = () => new Response('Not found', { status: 404 });
 
@@ -26,7 +28,11 @@ export async function GET(request: Request, { params }: RouteContext<'/files/[id
 
   const key = kind === 'preview' ? design.previewKey : kind === 'svg' ? design.svgKey : design.pdfKey;
   if (!key) return none();
-  const tag = `"${id}-${kind}"`;
+  // A picture is shown in the light of today's settings, unless it is an upload.
+  const from = kind === 'preview' ? madeWith(design.state) : null;
+  const s = from && await orderSettings(db(), orderId);
+  const to = s && { glow: glowOf(design.state, s.glow), back: s.stage };
+  const tag = `"${id}-${kind}${to ? `-${to.glow}-${to.back}` : ''}"`;
   const headers: Record<string, string> = { 'Content-Type': typeOf(key), 'Cache-Control': 'private, no-cache', ETag: tag };
   // The browser asks every time, so a picture is never shown after signing out. It is sent only once.
   if (kind === 'preview' && request.headers.get('if-none-match')?.includes(tag)) return new Response(null, { status: 304, headers });
@@ -37,5 +43,7 @@ export async function GET(request: Request, { params }: RouteContext<'/files/[id
     headers['Content-Disposition'] = `attachment; filename="${name}-order${orderId}-v${design.number ?? 'draft'}${approved}.${kind}"`;
     headers['Cache-Control'] = 'no-store';
   }
-  return new Response(new Uint8Array(await download(key)), { headers });
+  const lit = from && to && await litPicture(key, () => download(key), from, to);
+  if (lit) headers['Content-Type'] = 'image/webp';
+  return new Response(new Uint8Array(lit || await download(key)), { headers });
 }

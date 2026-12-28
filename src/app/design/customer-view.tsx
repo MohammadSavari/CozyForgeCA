@@ -8,6 +8,7 @@ import type { Design } from '@/features/orders/types';
 import { sizeText, stateText } from '@/features/orders/wording';
 import { durationText } from '@/features/settings/duration';
 import { fill } from '@/features/settings/text';
+import { glowOf } from '@/features/studios/light';
 import { ActionForm } from '@/ui/action-form';
 import { Icon } from '@/ui/icons';
 import { IdeaBox } from '@/ui/idea-box';
@@ -47,15 +48,15 @@ export async function CustomerView({ orderId, draft }: { orderId: string; draft?
   const times = { deadline: v.deadline?.toISOString() ?? null, decided: v.decidedAt?.toISOString() ?? null };
   const size = sizeText(design.widthMm, design.heightMm);
   const id = <input type="hidden" name="design" value={design.id} />;
-  const mayWrite = v.decision !== 'approved' || v.rules.lateComments;
+  const mayWrite = v.decision !== 'approved' || s.lateComments;
 
   return (
     <>
       <section className="night show">
-        <Lamp light={s.lightSwitch} color={(design.state as { glow?: string } | null)?.glow ?? s.glow}><Picture design={design} name={title} /></Lamp>
+        <Lamp light={s.lightSwitch} color={glowOf(design.state, s.glow)}><Picture design={design} name={title} /></Lamp>
         <div className="stack">
         <h1>{title}</h1>
-        <Progress steps={[s.trackLook, s.trackAnswer, s.trackMake]} now={v.decision === 'approved' ? 2 : v.decision === 'changes' ? 0 : 1} />
+        <Progress steps={v.rules.needsApproval ? [s.trackLook, s.trackAnswer, s.trackMake] : [s.trackLook, s.trackMake]} now={!v.rules.needsApproval ? 1 : v.decision === 'approved' ? 2 : v.decision === 'changes' ? 0 : 1} />
         <p className="status" role="status"><LocalText text={stateText(s, v)} times={times} zone={v.rules.zone} /></p>
         {v.decision === null && v.deadline && v.deadline > now && <Countdown key={v.deadline.getTime()} ms={v.deadline.getTime() - now.getTime()} total={v.limitMs} />}
         {v.decision === 'approved' && <LaserScene />}
@@ -102,7 +103,6 @@ export async function CustomerView({ orderId, draft }: { orderId: string; draft?
         </section>
       )}
 
-      {(comments.length > 0 || mayWrite) && (
         <section className="card">
           <h2 className="with-icon"><Icon name="pencil" /> {comments.length > 0 || !open ? s.commentsTitle : s.changeTitle}</h2>
           {comments.length > 0 && (
@@ -126,8 +126,8 @@ export async function CustomerView({ orderId, draft }: { orderId: string; draft?
               {open && <p className="muted">{explain(v.rules.changeEffect, v.rules.commentPauses, change)}</p>}
             </ActionForm>
           )}
+          {!mayWrite && <p className="muted">{s.commentsClosed}</p>}
         </section>
-      )}
       </div>
 
       {older.length > 0 && (

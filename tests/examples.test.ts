@@ -9,6 +9,6 @@ test('every example has a design page, settings and both pictures', () => {
   for (const e of examples) {
     assert.ok(STUDIOS.some(s => s.slug === e.studio), e.slug);
     assert.ok(e.title && e.text && e.state && e.width > 0 && e.height > 0, e.slug);
-    for (const end of ['', '-small']) assert.ok(existsSync(new URL(`../public/examples/${e.slug}${end}.webp`, import.meta.url)), e.slug + end);
+    for (const end of ['', '-small']) assert.ok(existsSync(new URL(`../studios/examples/${e.slug}${end}.webp`, import.meta.url)), e.slug + end);
   }
 });

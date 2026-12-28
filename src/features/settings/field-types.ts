@@ -20,6 +20,7 @@ export type Field =
   | (Base<string[]> & { type: 'lines'; max: number });
 
 export const GROUPS = {
+  approval: 'Approval, and comments after it',
   time: 'Time limit',
   end: 'When the time runs out',
   comments: 'Comments and changes',

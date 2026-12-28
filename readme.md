@@ -9,7 +9,7 @@ This is an independent project. The term "Etsy" is a trademark of Etsy, Inc. Thi
 ## How an order goes
 
 1. **Order:** add it by hand, or let Etsy sync add it.
-2. **Design:** choose a design page, start from an example if you like, or upload files. Every save is a new version that can be opened again.
+2. **Design:** choose a design page, start from an example if you like, or upload files. Every save is a new version that can be opened again. When a customer asks for a change, **Edit version** opens the design they saw, with their request beside it.
 3. **Send:** copy the ready-made message into Etsy, then press **I sent it**. The time starts then.
 4. **Customer:** opens the link or enters the code, then approves or asks for a change.
 5. **Laser:** the PDF of the approved version is marked ready. Print it at actual size.
@@ -20,6 +20,7 @@ This is an independent project. The term "Etsy" is a trademark of Etsy, Inc. Thi
 
 Nothing here needs code. The most specific setting wins: **shop**, then **lamp type**, then **single order**.
 
+- Whether the customer approves the design at all, and whether they can comment afterwards
 - Time limit, weekends, quiet hours, and what happens when time runs out
 - What comments and change requests do to the time
 - Checklist, extensions, undoing an approval, how long codes work
@@ -27,6 +28,8 @@ Nothing here needs code. The most specific setting wins: **shop**, then **lamp t
 - Steps after approval, and lamp types with their starting values
 
 A design keeps the rules it was sent with. Later changes apply only to new versions, unless you choose **Apply to waiting designs**.
+
+**Without approval:** switch off **The customer approves the design**. You then confirm the design yourself, its laser files are ready at once, and the customer only looks at it. Designs already waiting for an answer keep waiting. Comments after approval can be opened or closed at any time, also for designs that are already approved.
 
 ## Try it on a computer
 
@@ -110,7 +113,7 @@ The connection only reads. Paid orders are added once per item, and a lamp type 
 
 ## What the customer sees
 
-The lamp on a stand with a switch for its light, the engraved texts, the size next to a bank card, and buttons to approve it or ask for a change. The stand is only a drawing. The ideas above the comment box, the three steps on the sign-in page and all other texts are in **Settings**, which has a search box.
+The lamp on a stand with a switch for its light, the engraved texts, the size next to a bank card, and buttons to approve it or ask for a change. The stand is only a drawing. The light of every picture is a setting: the shop's, a lamp type's or an order's, or one chosen for a single design. The ideas above the comment box, the three steps on the sign-in page and all other texts are in **Settings**, which has a search box.
 
 ## Example lamps
 

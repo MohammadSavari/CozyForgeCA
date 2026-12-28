@@ -1,4 +1,4 @@
-/* eslint-disable @next/next/no-img-element -- already small, and the same for everyone */
+/* eslint-disable @next/next/no-img-element -- already small, and in the shop's light: see app/examples/[picture] */
 import type { ReactNode } from 'react';
 import { Drawing } from '@/ui/icons';
 import { EXAMPLES, type Example } from './examples';

@@ -29,6 +29,7 @@ export function messageToCopy(s: Settings, review: Review, v: { name: string; co
     // Behind "#", so the code never appears in the server's logs.
     link: `${v.site}/#${v.code}`, deadline: review.deadline ? when(review.deadline, rules.zone) : durationText(Math.round(review.limitMs / 60_000)),
   };
+  if (!rules.needsApproval) return fill(s.messageFinal, values);
   const terms = fill(rules.atEnd === 'flag' ? s.termsFlag : review.deadline ? s.termsApprove : s.termsOpened, values);
   return fill(v.number > 1 ? s.messageNext : s.message, { ...values, terms });
 }
@@ -37,6 +38,7 @@ export function messageToCopy(s: Settings, review: Review, v: { name: string; co
 // the browser, in the customer's own time zone.
 export function stateText(s: Settings, v: Review | null): string {
   if (!v) return s.nothingYet;
+  if (v.decision === 'approved' && !v.rules.needsApproval) return s.finalText;
   if (v.decision === 'approved') return v.decidedBy === 'customer' ? s.approvedText : v.decidedBy === 'auto' ? s.approvedAutoText : s.approvedOwnerText;
   if (v.decision === 'changes') return s.changesText;
   if (v.decision === 'expired') return s.expiredText;

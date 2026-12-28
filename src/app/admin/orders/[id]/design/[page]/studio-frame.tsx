@@ -15,12 +15,12 @@ interface StudioPage {
   exportDesign(): Promise<Design> | Design;
 }
 
-// Offered first in the colour picker: warm white, neutral white, cool white, amber, red, green, blue, purple.
-const LIGHTS = ['#ffcf94', '#fff1dc', '#e8f3ff', '#ffb347', '#ff6a5a', '#7dffa0', '#6fb4ff', '#c79bff'];
+// Offered first in the colour picker: warm white, very warm, neutral white, cool white, amber, red, green, blue, purple.
+const LIGHTS = ['#ffecd1', '#ffcf94', '#fff8ef', '#e8f3ff', '#ffb347', '#ff6a5a', '#7dffa0', '#6fb4ff', '#c79bff'];
 
 // Shows a design page and saves what it makes. See studios/README.md.
-export function StudioFrame({ orderId, slug, page, options, wishes, asked, examples, saved, glow, usual }: {
-  orderId: string; slug: string; page: string; options: Record<string, string>; wishes: Wishes; asked: string; examples: Example[]; saved: { page: unknown } | null; glow: string; usual: string;
+export function StudioFrame({ orderId, slug, page, options, wishes, asked, change, examples, saved, glow, usual }: {
+  orderId: string; slug: string; page: string; options: Record<string, string>; wishes: Wishes; asked: string; change: string | null; examples: Example[]; saved: { page: unknown } | null; glow: string; usual: string;
 }) {
   const frame = useRef<HTMLIFrameElement>(null);
   const [ready, setReady] = useState(false);
@@ -90,6 +90,7 @@ export function StudioFrame({ orderId, slug, page, options, wishes, asked, examp
     <div className="side">
       <iframe ref={frame} className="studio" src={`/studio/${page}`} title="Design page" onLoad={load} />
       <section className="card">
+        {change !== null && <><h2>What to change</h2><blockquote className="pre" dir="auto">{change}</blockquote></>}
         <h2>What they asked for</h2>
         <p className="pre asked" dir="auto">{asked || 'Nothing entered.'}</p>
         {examples.length > 0 && (

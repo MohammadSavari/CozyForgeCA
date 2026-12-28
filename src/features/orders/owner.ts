@@ -6,7 +6,7 @@ import * as rules from './rules.ts';
 
 // What the owner does with a design. Each must run in a transaction: see locked.ts.
 
-// Starts the customer's time. The rules of this moment are kept with the version.
+// Starts the customer's time, or makes the design final if no approval is needed. The rules of this moment are kept with the version.
 export async function sendDesign(t: Database, orderId: string, designId: string, clock: Clock = realTime) {
   const { now, current } = await lock(t, orderId, clock);
   const { rows } = await t.query('select sent_number from designs where id = $1 and order_id = $2', [designId, orderId]);
@@ -17,7 +17,7 @@ export async function sendDesign(t: Database, orderId: string, designId: string,
     [designId, (current?.design.number ?? 0) + 1, now, JSON.stringify(review.rules), review.limitMs]);
   await saveReview(t, designId, review);
   await t.query('update orders set step = null where id = $1', [orderId]);
-  await event(t, orderId, designId, 'sent', 'owner', now);
+  await event(t, orderId, designId, review.rules.needsApproval ? 'sent' : 'final', 'owner', now);
 }
 
 export type OwnerAction =
@@ -74,7 +74,8 @@ export async function applyToWaiting(t: Database, clock: Clock = realTime): Prom
     if (!current || current.review.decision) continue;
     const { review, design } = current;
     const today = await orderSettings(t, id);
-    const next = { ...review, rules: today };
+    // Whoever was asked for an answer may still give it.
+    const next = { ...review, rules: { ...today, needsApproval: true } };
     if (review.deadline && today.limit !== review.rules.limit) {
       const later = rules.addTime(today.startsAt === 'opened' && review.openedAt ? review.openedAt : review.sentAt, today.limit * 60_000, today);
       if (later > review.deadline) Object.assign(next, { deadline: later, limitMs: today.limit * 60_000 });

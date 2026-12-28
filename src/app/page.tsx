@@ -16,7 +16,8 @@ export default async function EnterPage({ searchParams }: PageProps<'/'>) {
   // A new link may be for another order, so "?new" always shows this page.
   if ((await searchParams).new === undefined && await customerOrder()) redirect('/design');
   const s = await shop();
-  const steps = [['look', s.trackLook, s.howLook], ['answer', s.trackAnswer, s.howAnswer], ['laser', s.trackMake, s.howMake]] as const;
+  const steps = ([['look', s.trackLook, s.howLook], ['answer', s.trackAnswer, s.howAnswer], ['laser', s.trackMake, s.howMake]] as const)
+    .filter(([icon]) => icon !== 'answer' || s.needsApproval);
   return (
     <>
     <section className="night welcome">

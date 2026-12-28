@@ -1,7 +1,7 @@
 import type { Database } from '../../core/db.ts';
 import { Refused } from '../../core/refused.ts';
 import { addComment, event, lock, realTime, saveReview, type Clock, type Current } from './locked.ts';
-import { changesAsked } from './read.ts';
+import { changesAsked, orderSettings } from './read.ts';
 import * as rules from './rules.ts';
 
 // What the customer does. Each must run in a transaction: see locked.ts.
@@ -23,7 +23,8 @@ export async function openDesign(t: Database, orderId: string, clock: Clock = re
 
 export async function customerComments(t: Database, orderId: string, designId: string, body: string, clock: Clock = realTime) {
   const { design, review, now } = await customerActs(t, orderId, designId, clock);
-  if (review.decision === 'approved' && !review.rules.lateComments) throw new Refused('Comments are closed for this design.');
+  // The setting of today, not the one kept with the version: the owner can close or open this at any time.
+  if (review.decision === 'approved' && !(await orderSettings(t, orderId)).lateComments) throw new Refused('Comments are closed for this design.');
   await addComment(t, orderId, design.id, 'customer', 'comment', body, now);
   await saveReview(t, design.id, rules.comment(review, now));
 }

@@ -14,7 +14,7 @@ export function CurrentVersion({ view }: { view: OrderView }) {
   if (!v || !current) return null;
   return (
     <section className="card" id="answer">
-      <h2>Version {current.number}: {state === 'waiting' ? 'waiting for an answer' : state === 'changes' ? 'change requested' : state === 'expired' ? 'time is up, your decision' : `approved ${v.decidedBy === 'customer' ? 'by the customer' : v.decidedBy === 'auto' ? 'automatically' : 'by you'}`}</h2>
+      <h2>Version {current.number}: {state === 'waiting' ? 'waiting for an answer' : state === 'changes' ? 'change requested' : state === 'expired' ? 'time is up, your decision' : !v.rules.needsApproval ? 'final, no approval needed' : `approved ${v.decidedBy === 'customer' ? 'by the customer' : v.decidedBy === 'auto' ? 'automatically' : 'by you'}`}</h2>
       {v.decision === null && (
         <p>
           {v.paused ? `Paused with ${span(v.leftMs ?? v.limitMs)} left${v.paused === 'comment' ? ', until you answer the comment' : v.paused === 'changes' ? ', because a change was requested' : ''}.`

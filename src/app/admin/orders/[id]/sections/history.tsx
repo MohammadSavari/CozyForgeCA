@@ -2,7 +2,7 @@ import { when } from '@/features/orders/wording';
 import type { OrderView } from '../load';
 
 const EVENTS: Record<string, string> = {
-  sent: 'Sent to the customer', opened: 'Opened by the customer', approved: 'Approved', changes: 'Change requested', expired: 'Time ran out, your decision',
+  sent: 'Sent to the customer', opened: 'Opened by the customer', final: 'Design confirmed, no approval needed', approved: 'Approved', changes: 'Change requested', expired: 'Time ran out, your decision',
   extended: 'Time extended', deadline: 'New deadline set', paused: 'Paused', resumed: 'Resumed', reopened: 'Opened for an answer again', undone: 'Approval undone', step: 'Step', settings: 'New settings applied',
 };
 const WHO = { customer: 'customer', owner: 'you', auto: 'automatic' };

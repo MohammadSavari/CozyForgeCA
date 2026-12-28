@@ -21,12 +21,13 @@ export async function POST(request: Request, { params }: RouteContext<'/api/orde
   const mm = (v: unknown) => (typeof v === 'number' && v > 0 && v <= 2000 ? v : null);
   if (typeof d.svg !== 'string' || !STUDIOS.some(s => s.slug === d.studio)) return problem('Nothing to save.');
   const s = await shop();
-  const glow = typeof d.glow === 'string' && /^#[0-9a-f]{6}$/i.test(d.glow) ? d.glow : (await orderSettings(db(), id)).glow;
+  const usual = (await orderSettings(db(), id)).glow;
+  const glow = typeof d.glow === 'string' && /^#[0-9a-f]{6}$/i.test(d.glow) ? d.glow.toLowerCase() : usual;
 
   try {
     const files = await makeLaserFiles(id, { svg: d.svg, glow, back: s.stage, mirrored: d.mirrored === true });
     const design = {
-      studio: d.studio as string, state: { page: d.state, glow }, widthMm: mm(d.widthMm), heightMm: mm(d.heightMm),
+      studio: d.studio as string, state: { page: d.state, glow, back: s.stage, ownGlow: glow !== usual }, widthMm: mm(d.widthMm), heightMm: mm(d.heightMm),
       texts: Array.isArray(d.texts) ? d.texts.map(t => String(t).slice(0, 300)).filter(Boolean).slice(0, 20) : [],
       message: typeof d.message === 'string' ? d.message : '', ...files,
     };

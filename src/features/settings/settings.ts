@@ -7,7 +7,7 @@ import { fieldOf, FIELDS, KEYS, type Key, type Settings } from './fields.ts';
 // the shop. Each of them holds only what was changed. No Next.js here, so it can be tested.
 
 // The settings that decide about time and approval. A copy is kept with every sent version.
-const RULE_GROUPS: Group[] = ['time', 'end', 'comments', 'customer', 'access'];
+const RULE_GROUPS: Group[] = ['approval', 'time', 'end', 'comments', 'customer', 'access'];
 export const RULE_KEYS = KEYS.filter(k => RULE_GROUPS.includes(FIELDS[k].group));
 
 export const validZone = (zone: string) => {

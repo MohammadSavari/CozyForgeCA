@@ -120,6 +120,10 @@ export function send(rules: Rules, now: Date, previous: Review | null): Review {
     // Never less than an hour (or the full time, if shorter): nobody can answer in two minutes.
     if (rules.nextVersion === 'left') limitMs = Math.max(Math.min(limitMs, 60 * MINUTE), left(previous, now) || limitMs);
   }
+  // Without approval the version is final at once: no time runs, and nobody has to answer.
+  if (!rules.needsApproval) {
+    return { sentAt: now, rules, limitMs, deadline: null, leftMs: null, paused: null, openedAt: null, extended: false, decision: 'approved', decidedAt: now, decidedBy: 'owner' };
+  }
   return {
     sentAt: now, rules, limitMs, deadline: rules.startsAt === 'sent' ? addTime(now, limitMs, rules) : null,
     leftMs: null, paused: null, openedAt: null, extended: false, decision: null, decidedAt: null, decidedBy: null,
@@ -205,8 +209,9 @@ export function undoUntil(v: Review): Date | null {
   return new Date(v.decidedAt.getTime() + v.rules.undoFor * MINUTE);
 }
 
+// Asks the customer for an answer, also when none was needed before.
 export function reopen(v: Review, now: Date): Review {
-  return startAgain({ ...v, decision: null, decidedAt: null, decidedBy: null }, now);
+  return startAgain({ ...v, rules: { ...v.rules, needsApproval: true }, decision: null, decidedAt: null, decidedBy: null }, now);
 }
 
 export const setDeadline = (v: Review, at: Date): Review =>

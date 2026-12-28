@@ -24,7 +24,7 @@ The server converts text and lines to shapes and refuses a file that breaks a ru
 
 ## Examples
 
-[examples.json](examples.json) lists the examples shown beside the design page and in the public gallery. Each has a `slug`, the `studio` it belongs to, a `title`, a `text` and the `state` that `getState()` returns. Its picture is `public/examples/<slug>.webp`.
+[examples.json](examples.json) lists the examples shown beside the design page and in the public gallery. Each has a `slug`, the `studio` it belongs to, a `title`, a `text` and the `state` that `getState()` returns. Its picture is `examples/<slug>.webp`, made with the light `#ffcf94` on `#14110d`; the site shows it in the shop's own light.
 
 Use only made-up names. Never use a customer's design.
 

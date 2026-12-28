@@ -15,7 +15,7 @@ import { ordersDue, settleOrder } from '../src/features/orders/locked.ts';
 import { createOrder, deleteOrder, readOrderCode, replaceCode } from '../src/features/orders/manage.ts';
 import { applyToWaiting, ownerActs, ownerComments, sendDesign, setStep } from '../src/features/orders/owner.ts';
 import { listOrders, orderSettings, readComments, readEvents, readOrder } from '../src/features/orders/read.ts';
-import { stateOf } from '../src/features/orders/types.ts';
+import { changeAsked, stateOf } from '../src/features/orders/types.ts';
 
 const db = memoryDatabase();
 await applyMigrations(db);
@@ -46,6 +46,7 @@ test('change request, new version, approval', async () => {
   await assert.rejects(customerAsksChange(db, id, designId, '  ', at(HOUR)), /write a comment/);
   await customerAsksChange(db, id, designId, 'Bigger, please', at(2 * HOUR));
   assert.equal(stateOf((await current(id)).review), 'changes');
+  assert.equal(changeAsked(await current(id), await readComments(db, id)), 'Bigger, please');
   await assert.rejects(customerApproves(db, id, designId, 1, at(3 * HOUR)), /asked for a change/);
   await settleOrder(db, id, at(9 * DAY));
   assert.equal(stateOf((await current(id)).review), 'changes');
@@ -55,6 +56,7 @@ test('change request, new version, approval', async () => {
   await sendDesign(db, id, second, at(9 * DAY));
   await sendDesign(db, id, second, at(9 * DAY + HOUR)); // a second click changes nothing
   assert.equal((await current(id)).number, 2);
+  assert.equal(changeAsked(await current(id), await readComments(db, id)), null); // it was for version 1
   assert.deepEqual((await current(id)).review!.deadline, at(10 * DAY)());
   await assert.rejects(customerApproves(db, id, designId, 1, at(9 * DAY)), /newer version/);
   await assert.rejects(customerApproves(db, id, second, 0, at(9 * DAY)), /tick every box/);
@@ -253,4 +255,43 @@ test('sign-ins and visits are kept for a year, and a visit counts once in half a
   await db.query("update logins set at = now() - interval '2 years' where kind = 'visit'");
   await logIn(db, null, 'sign-in');
   assert.deepEqual((await readLogins(db, 10)).map(l => l.orderId), [null, id]);
+});
+
+test('without approval a design is final at once, until the owner asks for an answer', async () => {
+  const { id, designId } = await sent({ needsApproval: false });
+  const { review } = await current(id);
+  assert.equal(stateOf(review), 'approved');
+  assert.equal(review!.decidedBy, 'owner');
+  assert.equal(review!.deadline, null);
+  assert.deepEqual(await kinds(id), ['final:owner']);
+  await openDesign(db, id, at(HOUR));
+  await assert.rejects(customerAsksChange(db, id, designId, 'Bigger', at(HOUR)), /already approved/);
+  await customerComments(db, id, designId, 'Thank you', at(HOUR));
+  await setStep(db, id, 'Engraved', at(HOUR));
+
+  await ownerActs(db, id, { do: 'reopen' }, at(2 * HOUR));
+  assert.equal(stateOf((await current(id)).review), 'waiting');
+  await customerApproves(db, id, designId, 1, at(3 * HOUR));
+  assert.equal((await current(id)).review!.decidedBy, 'customer');
+});
+
+test('switching approval off leaves a waiting design to the customer', async () => {
+  const { id, designId } = await sent();
+  await db.query("update orders set settings = '{\"needsApproval\": false}' where id = $1", [id]);
+  await applyToWaiting(db, at(HOUR));
+  assert.equal(stateOf((await current(id)).review), 'waiting');
+  await customerAsksChange(db, id, designId, 'Bigger', at(2 * HOUR));
+  const second = await saveDesign(db, id, design);
+  await sendDesign(db, id, second, at(3 * HOUR));
+  assert.equal(stateOf((await current(id)).review), 'approved');
+});
+
+test('comments after approval can be closed and opened at any time', async () => {
+  const { id, designId } = await sent();
+  await customerApproves(db, id, designId, 1, at(HOUR));
+  await customerComments(db, id, designId, 'Thank you', at(HOUR));
+  await db.query("update orders set settings = '{\"lateComments\": false}' where id = $1", [id]);
+  await assert.rejects(customerComments(db, id, designId, 'One more', at(HOUR)), /Comments are closed/);
+  await db.query("update orders set settings = '{}' where id = $1", [id]);
+  await customerComments(db, id, designId, 'One more', at(HOUR));
 });

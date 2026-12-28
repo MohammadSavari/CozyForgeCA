@@ -7,7 +7,7 @@ import type { OrderView } from '../load';
 
 // The design, where the order stands, and the one thing to do now.
 export function Head({ view }: { view: OrderView }) {
-  const { designs, order, s, state, product, next, at, steps } = view;
+  const { designs, order, s, state, product, next, at, track } = view;
   const picture = designs[0];
   return (
     <section className="order-head mid">
@@ -20,7 +20,7 @@ export function Head({ view }: { view: OrderView }) {
         <p className="muted">
           {[`Order #${order.id}`, order.receiptId ? `Etsy ${order.receiptId}` : '', order.productName, order.item, order.quantity > 1 ? `${order.quantity} pieces` : '', when(order.createdAt, s.zone)].filter(Boolean).join(' · ')}
         </p>
-        <Progress steps={['Design', 'Send', 'Answer', ...steps]} now={Math.min(at, 2 + steps.length)} done={at > 2 + steps.length} />
+        <Progress steps={track} now={Math.min(at, track.length - 1)} done={at >= track.length} />
         {next && <p><a className="button primary" href={next[0]}>{next[1]}</a></p>}
       </div>
     </section>

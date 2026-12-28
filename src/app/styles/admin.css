@@ -93,3 +93,5 @@ body:has(.studio) h1 { font-size: 1.375rem; }
   .side { grid-template-columns: minmax(0, 1fr) 18rem; }
   .side > .card { max-height: max(22rem, calc(100vh - 8.5rem)); padding: 1rem; overflow-y: auto; }
 }
+
+blockquote { margin: 0; padding: 0.75rem 1rem; border-left: 4px solid var(--accent); background: color-mix(in srgb, var(--accent) 8%, var(--surface)); }

@@ -30,6 +30,7 @@ export const customerPageFields = {
   changeButton: words('page', 'Change button', 'Ask for a change'),
   commentButton: words('page', 'Comment button', 'Send comment only'),
   commentLabel: words('page', 'Comment box', 'What would you like to change or ask?'),
+  commentsClosed: words('page', 'When comments are closed', 'Comments are closed. If something is wrong, please reply to our message.'),
   changeIdeas: { type: 'lines', group: 'page', label: 'Ideas above the comment box, one per line', start: ['Spelling', 'Another font', 'Larger text', 'Another place or date'], max: 8, hint: 'One tap puts the idea in the comment box. Leave empty for none.' },
   commentsTitle: words('page', 'Heading above the comments', 'Comments'),
   versionsTitle: words('page', 'Heading above earlier versions', 'Earlier versions'),
@@ -45,5 +46,6 @@ export const customerPageFields = {
   approvedText: long('states', 'Approved by the customer', 'Thank you! You approved this design on {decided}.'),
   approvedAutoText: long('states', 'Approved automatically', 'This design was approved automatically on {decided}, because the time to answer had passed.'),
   approvedOwnerText: long('states', 'Approved by the shop', 'This design was approved on {decided}.'),
+  finalText: long('states', 'No approval needed', 'This is the design we engrave for you. There is nothing you need to do.'),
   nothingYet: long('states', 'No design sent yet', 'Your design is not ready yet. Please come back later.'),
 } as const satisfies Record<string, Field>;
