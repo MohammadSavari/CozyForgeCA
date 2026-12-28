@@ -1,13 +1,15 @@
 'use server';
 
 import { redirect } from 'next/navigation';
-import type { Answer } from '@/components/action-form';
-import { signIn } from '@/lib/accounts';
-import { CUSTOMER_COOKIE } from '@/lib/cookie';
-import { transaction } from '@/lib/db';
-import { currentDesign, readDesigns } from '@/lib/orders';
-import { codeWorks } from '@/lib/rules';
-import { authSecret, networkAddress, shop, startSession } from '@/lib/session';
+import { transaction } from '@/core/db';
+import { authSecret } from '@/core/env';
+import type { Answer } from '@/core/form';
+import { signIn } from '@/features/access/accounts';
+import { CUSTOMER_COOKIE } from '@/features/access/cookies';
+import { networkAddress, startSession } from '@/features/access/session';
+import { currentDesign, readDesigns } from '@/features/orders/designs';
+import { codeWorks } from '@/features/orders/rules';
+import { shop } from '@/features/settings/shop';
 
 export async function enter(_: Answer, form: FormData): Promise<Answer> {
   const s = await shop();

@@ -1,12 +1,12 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { ExamplePicture } from '@/components/example';
-import { StudioIcon } from '@/components/graphics';
-import { Stand } from '@/components/lamp';
-import { EXAMPLES } from '@/lib/examples';
-import { isOwner, shop } from '@/lib/session';
-import { STUDIOS } from '../../../studios/index';
+import { isOwner } from '@/features/access/session';
+import { shop } from '@/features/settings/shop';
+import { EXAMPLES } from '@/features/studios/examples';
+import { ExamplePicture, StudioIcon } from '@/features/studios/pictures';
+import { STUDIOS } from '@/features/studios/studios';
+import { Stand } from '@/ui/lamp';
 
 export const metadata: Metadata = { title: 'Examples' };
 

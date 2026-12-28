@@ -1,8 +1,9 @@
 import { cookies } from 'next/headers';
-import { seal } from '@/lib/accounts';
-import { etsyApp, startConnect } from '@/lib/etsy';
-import { authSecret, isOwner } from '@/lib/session';
-import { ETSY_COOKIE, etsyRedirect } from '@/lib/site';
+import { authSecret } from '@/core/env';
+import { seal } from '@/core/secrets';
+import { isOwner } from '@/features/access/session';
+import { ETSY_COOKIE, etsyRedirect } from '@/features/etsy/address';
+import { etsyApp, startConnect } from '@/features/etsy/etsy';
 
 export async function GET() {
   const app = etsyApp();

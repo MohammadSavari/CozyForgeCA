@@ -1,0 +1,55 @@
+import type { Changes } from '../settings/field-types.ts';
+import type { Review, Who } from './rules.ts';
+
+export interface Order {
+  id: string;
+  productId: string | null;
+  productName: string | null;
+  source: 'manual' | 'etsy';
+  receiptId: string | null;
+  quantity: number;
+  customerName: string;
+  item: string;
+  personalization: string;
+  note: string;
+  settings: Changes;
+  step: string | null;
+  createdAt: Date;
+}
+
+export interface Design {
+  id: string;
+  studio: string;
+  state: unknown;
+  widthMm: number | null;
+  heightMm: number | null;
+  texts: string[];
+  message: string;
+  previewKey: string;
+  svgKey: string | null;
+  pdfKey: string | null;
+  createdAt: Date;
+  number: number | null; // the version the customer sees; null = not sent
+  review: Review | null;
+}
+
+export interface Comment {
+  id: string;
+  number: number | null;
+  author: 'customer' | 'owner';
+  kind: 'comment' | 'change';
+  body: string;
+  createdAt: Date;
+  readAt: Date | null;
+}
+
+export interface OrderEvent {
+  kind: string;
+  who: Who;
+  detail: string;
+  number: number | null;
+  at: Date;
+}
+
+export type State = 'design' | 'waiting' | 'changes' | 'expired' | 'approved';
+export const stateOf = (v: Review | null): State => (!v ? 'design' : v.decision ?? 'waiting');

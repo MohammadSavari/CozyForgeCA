@@ -1,12 +1,10 @@
 import type { Metadata } from 'next';
+import localFont from 'next/font/local';
 import Link from 'next/link';
 import { connection } from 'next/server';
-import localFont from 'next/font/local';
 import type { ReactNode } from 'react';
-import { LaserMark } from '@/components/laser';
-import { db } from '@/lib/db';
-import { shopSettings } from '@/lib/orders';
-import { shop } from '@/lib/session';
+import { shop, storedSettings } from '@/features/settings/shop';
+import { LaserMark } from '@/ui/laser';
 import './globals.css';
 
 const heading = localFont({ src: '../../fonts/Philosopher-Regular.ttf', variable: '--heading', weight: '400', display: 'swap' });
@@ -20,7 +18,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
   await connection(); // render per request: the script nonce in proxy.ts is never reused
   // If the database is down, the page itself shows the error.
   const s = await shop().catch(() => null);
-  const logo = await shopSettings(db()).then(d => typeof d._logo === 'string', () => false);
+  const logo = await storedSettings().then(d => typeof d._logo === 'string', () => false);
   return (
     <html lang="en-CA" className={heading.variable}>
       {/* eslint-disable-next-line @next/next/no-css-tags -- made from the settings */}

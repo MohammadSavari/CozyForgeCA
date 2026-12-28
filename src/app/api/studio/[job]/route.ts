@@ -1,5 +1,6 @@
-import { job, JobProblem } from '@/lib/python';
-import { ownerCall } from '@/lib/session';
+
+import { ownerCall } from '@/features/access/session';
+import { job, JobProblem } from '@/features/studios/python';
 
 // Small jobs for the design pages: streets around a place, short map links, the name lamp.
 export async function POST(request: Request, { params }: RouteContext<'/api/studio/[job]'>) {

@@ -4,19 +4,22 @@ import { gzipSync, gunzipSync } from 'node:zlib';
 import { dump, LEFT_OUT, restore, SAVED } from '../db/dump.mts';
 import { applyMigrations } from '../db/migrations.mts';
 import { backupName, backupTime, isExpired } from '../db/storage.mts';
-import { createSession } from '../src/lib/accounts.ts';
-import * as o from '../src/lib/orders.ts';
+import { createSession } from '../src/features/access/accounts.ts';
 import { memoryDatabase } from './memory.ts';
+import { customerComments } from '../src/features/orders/customer.ts';
+import { saveDesign } from '../src/features/orders/designs.ts';
+import { createOrder, readOrderCode } from '../src/features/orders/manage.ts';
+import { sendDesign } from '../src/features/orders/owner.ts';
 
 const SECRET = 'x'.repeat(40);
 const source = memoryDatabase();
 await applyMigrations(source);
 await source.query("update products set name = 'Map é ❤' where position = 1");
 await source.query("insert into settings (data) values ('{\"limit\": 60}')");
-const id = (await o.createOrder(source, SECRET, { productId: '1', customerName: 'Zoë\t"x"', item: '', personalization: 'a\nb', note: '' }))!;
-const designId = await o.saveDesign(source, id, { studio: 'map', state: { x: [1, null] }, widthMm: 1.5, heightMm: 2, texts: ['a', 'b "c"'], message: '', previewKey: 'designs/1/a.png', svgKey: null, pdfKey: null });
-await o.sendDesign(source, id, designId);
-await o.customerComments(source, id, designId, 'Hi');
+const id = (await createOrder(source, SECRET, { productId: '1', customerName: 'Zoë\t"x"', item: '', personalization: 'a\nb', note: '' }))!;
+const designId = await saveDesign(source, id, { studio: 'map', state: { x: [1, null] }, widthMm: 1.5, heightMm: 2, texts: ['a', 'b "c"'], message: '', previewKey: 'designs/1/a.png', svgKey: null, pdfKey: null });
+await sendDesign(source, id, designId);
+await customerComments(source, id, designId, 'Hi');
 await createSession(source, SECRET, { owner: true }, 1);
 const file = await dump(source);
 
@@ -33,8 +36,8 @@ test('a restored database holds the same data, and codes still work', async () =
     const all = `select to_jsonb(t)::text as row from ${table} t order by 1`;
     assert.deepEqual((await copy.query(all)).rows, (await source.query(all)).rows, table);
   }
-  assert.equal(await o.readOrderCode(copy, SECRET, id), await o.readOrderCode(source, SECRET, id));
-  assert.equal(await o.createOrder(copy, SECRET, { productId: null, customerName: 'New', item: '', personalization: '', note: '' }), '2');
+  assert.equal(await readOrderCode(copy, SECRET, id), await readOrderCode(source, SECRET, id));
+  assert.equal(await createOrder(copy, SECRET, { productId: null, customerName: 'New', item: '', personalization: '', note: '' }), '2');
 });
 
 test('refuses to restore over existing tables or from a damaged file', async () => {

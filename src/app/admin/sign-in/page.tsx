@@ -1,9 +1,9 @@
 import type { Metadata } from 'next';
 import { redirect } from 'next/navigation';
-import { ActionForm } from '@/components/action-form';
-import { LaserScene } from '@/components/laser';
-import { isOwner } from '@/lib/session';
-import { signInOwner } from '../actions';
+import { isOwner } from '@/features/access/session';
+import { ActionForm } from '@/ui/action-form';
+import { LaserScene } from '@/ui/laser';
+import { signInOwner } from './actions';
 
 export const metadata: Metadata = { title: 'Shop sign-in' };
 

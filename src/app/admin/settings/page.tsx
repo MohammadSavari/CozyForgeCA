@@ -1,26 +1,26 @@
 import type { Metadata } from 'next';
-import { ActionForm } from '@/components/action-form';
-import { EtsyCard } from '@/components/etsy-card';
-import { FileForm } from '@/components/file-form';
-import { SettingsForm } from '@/components/settings-form';
-import { db } from '@/lib/db';
-import { shopSettings } from '@/lib/orders';
-import { requireOwner } from '@/lib/session';
-import { clean, GROUPS, resolve, type Changes, type Group } from '@/lib/settings';
-import { applyNow } from '../actions';
+import { requireOwner } from '@/features/access/session';
+import { type Changes, type Group, GROUPS } from '@/features/settings/field-types';
+import { clean, resolve } from '@/features/settings/settings';
+import { SettingsForm } from '@/features/settings/settings-form';
+import { storedSettings } from '@/features/settings/shop';
+import { ActionForm } from '@/ui/action-form';
+import { FileForm } from '@/ui/file-form';
+import { applyNow, saveSettings } from './actions';
+import { EtsyCard } from './etsy-card';
 
 export const metadata: Metadata = { title: 'Settings' };
 
 export default async function SettingsPage({ searchParams }: PageProps<'/admin/settings'>) {
   await requireOwner();
-  const stored = await shopSettings(db());
+  const stored = await storedSettings();
   const { etsy } = await searchParams;
   return (
     <>
       <h1>Settings</h1>
       <p>These apply to the whole shop. A <a href="/admin/products">lamp type</a> or a single order can have its own.
         Texts can contain {'{name}'}, {'{deadline}'} and others: keep the braces, and the real value appears there.</p>
-      <SettingsForm level="shop" own={clean(stored) as Changes} defaults={resolve({})} sources={{}} groups={Object.keys(GROUPS) as Group[]} />
+      <SettingsForm action={saveSettings} level="shop" own={clean(stored) as Changes} defaults={resolve({})} sources={{}} groups={Object.keys(GROUPS) as Group[]} />
       <section className="card">
         <h2>Designs that are already waiting</h2>
         <p>They keep the rules they were sent with. You can give them today’s settings instead. A deadline may then move later, but never earlier.</p>

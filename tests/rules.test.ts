@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import * as r from '../src/lib/rules.ts';
-import { resolve, type Changes } from '../src/lib/settings.ts';
+import type { Changes } from '../src/features/settings/field-types.ts';
+import { resolve } from '../src/features/settings/settings.ts';
+import * as r from '../src/features/orders/rules.ts';
 
 const HOUR = 3_600_000, DAY = 24 * HOUR;
 const at = (iso: string) => new Date(iso);

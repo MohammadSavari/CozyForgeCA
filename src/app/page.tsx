@@ -1,13 +1,14 @@
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
-import { EnterForm } from '@/components/enter-form';
-import { ExamplePicture } from '@/components/example';
-import { Icon } from '@/components/graphics';
-import { Stand } from '@/components/lamp';
-import { LaserScene } from '@/components/laser';
-import { EXAMPLES } from '@/lib/examples';
-import { customerOrder, shop } from '@/lib/session';
+import { customerOrder } from '@/features/access/session';
+import { shop } from '@/features/settings/shop';
+import { EXAMPLES } from '@/features/studios/examples';
+import { ExamplePicture } from '@/features/studios/pictures';
+import { Icon } from '@/ui/icons';
+import { Stand } from '@/ui/lamp';
+import { LaserScene } from '@/ui/laser';
 import { enter } from './actions';
+import { EnterForm } from './enter-form';
 
 const TEASER = ['paris', 'olivia', 'wedding', 'flight'].flatMap(slug => EXAMPLES.filter(e => e.slug === slug));
 

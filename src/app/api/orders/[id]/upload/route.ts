@@ -1,7 +1,9 @@
-import { transaction } from '@/lib/db';
-import { isPicture, kindOf, save } from '@/lib/files';
-import { readOrder, saveDesign } from '@/lib/orders';
-import { ownerCall } from '@/lib/session';
+
+import { transaction } from '@/core/db';
+import { isPicture, kindOf, save } from '@/core/files';
+import { ownerCall } from '@/features/access/session';
+import { saveDesign } from '@/features/orders/designs';
+import { readOrder } from '@/features/orders/read';
 
 const MAX = 30_000_000;
 const problem = (error: string) => Response.json({ error }, { status: 400 });

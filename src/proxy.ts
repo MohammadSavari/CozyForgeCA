@@ -1,8 +1,8 @@
 import { NextResponse, type NextRequest } from 'next/server';
-import { CUSTOMER_COOKIE, OWNER_COOKIE } from '@/lib/cookie';
+import { CUSTOMER_COOKIE, OWNER_COOKIE } from '@/features/access/cookies';
 
 // Turns away visitors without a session cookie. Only a first check: each page still
-// verifies the session itself (src/lib/session.ts).
+// verifies the session itself (src/features/access/session.ts).
 //
 // Next.js needs a few inline scripts. A nonce, new for every request, allows only those.
 export function proxy(request: NextRequest) {

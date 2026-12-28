@@ -120,12 +120,37 @@ The lamp on a stand with a switch for its light, the engraved texts, the size ne
 
 Copy a folder and add one entry to a list: see [studios/README.md](studios/README.md).
 
-## Files
+## How the code is organised
+
+Four layers. Each uses only the ones above it, and `npm run lint` refuses anything else (`LAYERS` in `eslint.config.mjs`).
+
+| Layer | Contents |
+|---|---|
+| `src/core/` | Database, files, encryption, variables. Knows nothing about lamps |
+| `src/ui/` | Building blocks: forms, icons, the lamp on its stand |
+| `src/features/` | One folder per subject, with its rules and its database statements |
+| `src/app/` | The pages. Each keeps its own actions, and the parts only it uses, beside it |
+
+| Feature | Contents |
+|---|---|
+| `settings/` | Every setting, one file per subject in `fields/`, and which value applies |
+| `orders/` | Orders and designs. `rules.ts` decides everything about time and approval; `customer.ts` and `owner.ts` are what each may do |
+| `access/` | Codes, sessions and sign-ins |
+| `studios/` | The design pages, the examples, and the Python jobs that make laser files |
+| `products/`, `etsy/` | Lamp types, and reading orders from Etsy |
+
+| To add | Change |
+|---|---|
+| A setting | One line in `src/features/settings/fields/`. The settings page shows it by itself |
+| A design page | A folder and one entry in `studios/`: see [studios/README.md](studios/README.md) |
+| A page | A folder in `src/app/`. Call `requireOwner()` or `requireCustomer()` first unless everyone may see it |
+| A feature | A folder in `src/features/`, and what it may use in `LAYERS` |
+| Something to the order page | A file in `src/app/admin/orders/[id]/sections/`. `load.ts` reads the data for all of them |
+
+Files that say "No Next.js here" are tested directly. They import with relative paths ending in `.ts`; everything else uses `@/`.
 
 | Folder | Contents |
 |---|---|
-| `src/lib/rules.ts` | Everything about time and approval |
-| `src/lib/settings.ts` | Every setting, with its limits and starting value |
 | `studios/` | Design pages |
 | `python/` | Laser files, name lamp, street data |
 | `fonts/` | Fonts for screen and laser |

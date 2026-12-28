@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
-import { NavLinks } from '@/components/nav-links';
-import { isOwner } from '@/lib/session';
+import { isOwner } from '@/features/access/session';
+import { NavLinks } from '@/ui/nav-links';
 
 export default async function AdminLayout({ children }: LayoutProps<'/admin'> & { children: ReactNode }) {
   if (!(await isOwner())) return children; // the sign-in page; every other page checks by itself

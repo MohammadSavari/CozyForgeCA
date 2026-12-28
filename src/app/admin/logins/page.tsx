@@ -1,11 +1,12 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { ActionForm } from '@/components/action-form';
-import { readLogins } from '@/lib/accounts';
-import { db } from '@/lib/db';
-import { requireOwner, shop } from '@/lib/session';
-import { whenExactly } from '@/lib/wording';
-import { signOutEverywhere } from '../actions';
+import { db } from '@/core/db';
+import { readLogins } from '@/features/access/logins';
+import { requireOwner } from '@/features/access/session';
+import { whenExactly } from '@/features/orders/wording';
+import { shop } from '@/features/settings/shop';
+import { ActionForm } from '@/ui/action-form';
+import { signOutEverywhere } from '../sign-in/actions';
 
 const zoneName = (zone: string) => new Intl.DateTimeFormat('en-CA', { timeZone: zone, timeZoneName: 'longGeneric' })
   .formatToParts(new Date()).find(p => p.type === 'timeZoneName')?.value ?? zone;

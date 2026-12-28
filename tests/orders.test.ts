@@ -1,11 +1,21 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { applyMigrations } from '../db/migrations.mts';
-import { createSession, findSession, logIn, logVisit, networkOf, readCode, readLogins, seal, signIn, signInAsOwner, unseal } from '../src/lib/accounts.ts';
-import * as o from '../src/lib/orders.ts';
-import { codeWorks } from '../src/lib/rules.ts';
-import type { Changes } from '../src/lib/settings.ts';
+import { seal, unseal } from '../src/core/secrets.ts';
+import { createSession, findSession, networkOf, signIn, signInAsOwner } from '../src/features/access/accounts.ts';
+import { logIn, logVisit, readLogins } from '../src/features/access/logins.ts';
+import { readCode } from '../src/features/orders/codes.ts';
+import { codeWorks } from '../src/features/orders/rules.ts';
+import type { Changes } from '../src/features/settings/field-types.ts';
 import { memoryDatabase } from './memory.ts';
+import { Refused } from '../src/core/refused.ts';
+import { customerApproves, customerAsksChange, customerComments, customerExtends, customerUndoes, openDesign } from '../src/features/orders/customer.ts';
+import { currentDesign, readDesigns, saveDesign } from '../src/features/orders/designs.ts';
+import { ordersDue, settleOrder } from '../src/features/orders/locked.ts';
+import { createOrder, deleteOrder, readOrderCode, replaceCode } from '../src/features/orders/manage.ts';
+import { applyToWaiting, ownerActs, ownerComments, sendDesign, setStep } from '../src/features/orders/owner.ts';
+import { listOrders, orderSettings, readComments, readEvents, readOrder } from '../src/features/orders/read.ts';
+import { stateOf } from '../src/features/orders/types.ts';
 
 const db = memoryDatabase();
 await applyMigrations(db);
@@ -17,39 +27,39 @@ const at = (ms: number) => () => new Date(start.getTime() + ms);
 const input = { productId: null, customerName: 'Sam', item: '', personalization: '', note: '' };
 const design = { studio: 'upload', state: { a: 1 }, widthMm: 150, heightMm: 200, texts: ['Sam'], message: '', previewKey: 'designs/1/a.png', svgKey: null, pdfKey: null };
 async function order(settings: Changes = {}) {
-  const id = (await o.createOrder(db, SECRET, input))!;
+  const id = (await createOrder(db, SECRET, input))!;
   await db.query('update orders set settings = $2 where id = $1', [id, JSON.stringify(settings)]);
   return id;
 }
 async function sent(settings: Changes = {}) {
   const id = await order(settings);
-  const designId = await o.saveDesign(db, id, design);
-  await o.sendDesign(db, id, designId, at(0));
+  const designId = await saveDesign(db, id, design);
+  await sendDesign(db, id, designId, at(0));
   return { id, designId };
 }
-const current = async (id: string) => o.currentDesign(await o.readDesigns(db, id))!;
-const kinds = async (id: string) => (await o.readEvents(db, id)).map(e => `${e.kind}:${e.who}`).reverse();
+const current = async (id: string) => currentDesign(await readDesigns(db, id))!;
+const kinds = async (id: string) => (await readEvents(db, id)).map(e => `${e.kind}:${e.who}`).reverse();
 
 test('change request, new version, approval', async () => {
   const { id, designId } = await sent();
-  await o.openDesign(db, id, at(HOUR));
-  await assert.rejects(o.customerAsksChange(db, id, designId, '  ', at(HOUR)), /write a comment/);
-  await o.customerAsksChange(db, id, designId, 'Bigger, please', at(2 * HOUR));
-  assert.equal(o.stateOf((await current(id)).review), 'changes');
-  await assert.rejects(o.customerApproves(db, id, designId, 1, at(3 * HOUR)), /asked for a change/);
-  await o.settleOrder(db, id, at(9 * DAY));
-  assert.equal(o.stateOf((await current(id)).review), 'changes');
+  await openDesign(db, id, at(HOUR));
+  await assert.rejects(customerAsksChange(db, id, designId, '  ', at(HOUR)), /write a comment/);
+  await customerAsksChange(db, id, designId, 'Bigger, please', at(2 * HOUR));
+  assert.equal(stateOf((await current(id)).review), 'changes');
+  await assert.rejects(customerApproves(db, id, designId, 1, at(3 * HOUR)), /asked for a change/);
+  await settleOrder(db, id, at(9 * DAY));
+  assert.equal(stateOf((await current(id)).review), 'changes');
 
-  const second = await o.saveDesign(db, id, design);
+  const second = await saveDesign(db, id, design);
   assert.equal((await current(id)).id, designId); // not sent yet
-  await o.sendDesign(db, id, second, at(9 * DAY));
-  await o.sendDesign(db, id, second, at(9 * DAY + HOUR)); // a second click changes nothing
+  await sendDesign(db, id, second, at(9 * DAY));
+  await sendDesign(db, id, second, at(9 * DAY + HOUR)); // a second click changes nothing
   assert.equal((await current(id)).number, 2);
   assert.deepEqual((await current(id)).review!.deadline, at(10 * DAY)());
-  await assert.rejects(o.customerApproves(db, id, designId, 1, at(9 * DAY)), /newer version/);
-  await assert.rejects(o.customerApproves(db, id, second, 0, at(9 * DAY)), /tick every box/);
-  await o.customerApproves(db, id, second, 1, at(9 * DAY));
-  await o.customerApproves(db, id, second, 1, at(9 * DAY)); // twice
+  await assert.rejects(customerApproves(db, id, designId, 1, at(9 * DAY)), /newer version/);
+  await assert.rejects(customerApproves(db, id, second, 0, at(9 * DAY)), /tick every box/);
+  await customerApproves(db, id, second, 1, at(9 * DAY));
+  await customerApproves(db, id, second, 1, at(9 * DAY)); // twice
   const { review } = await current(id);
   assert.equal(review!.decision, 'approved');
   assert.equal(review!.decidedBy, 'customer');
@@ -58,127 +68,127 @@ test('change request, new version, approval', async () => {
 
 test('a click after the deadline loses, whoever is first', async () => {
   const { id, designId } = await sent();
-  await assert.rejects(o.customerAsksChange(db, id, designId, 'Too late', at(DAY)), /already approved/);
+  await assert.rejects(customerAsksChange(db, id, designId, 'Too late', at(DAY)), /already approved/);
   const { review } = await current(id);
   // The refused transaction would undo this in the real site, and the next read does it again.
   assert.equal(review!.decidedBy, 'auto');
   assert.deepEqual(review!.decidedAt, at(DAY)());
 
   const early = await sent();
-  await o.customerAsksChange(db, early.id, early.designId, 'In time', at(DAY - 1));
+  await customerAsksChange(db, early.id, early.designId, 'In time', at(DAY - 1));
   assert.equal((await current(early.id)).review!.decision, 'changes');
 });
 
 test('finds the orders whose time is up', async () => {
   const { id } = await sent();
-  assert.ok(!(await o.ordersDue(db, at(DAY - 1)())).includes(id));
-  assert.ok((await o.ordersDue(db, at(DAY)())).includes(id));
-  await o.settleOrder(db, id, at(2 * DAY));
-  assert.ok(!(await o.ordersDue(db, at(2 * DAY)())).includes(id));
+  assert.ok(!(await ordersDue(db, at(DAY - 1)())).includes(id));
+  assert.ok((await ordersDue(db, at(DAY)())).includes(id));
+  await settleOrder(db, id, at(2 * DAY));
+  assert.ok(!(await ordersDue(db, at(2 * DAY)())).includes(id));
 });
 
 test('settings of the order and product are used, and sent versions keep theirs', async () => {
   const { id } = await sent({ limit: 120 });
   assert.deepEqual((await current(id)).review!.deadline, at(2 * HOUR)());
   await db.query("update orders set settings = '{\"limit\": 60, \"atEnd\": \"flag\"}' where id = $1", [id]);
-  await o.settleOrder(db, id, at(HOUR));
+  await settleOrder(db, id, at(HOUR));
   assert.equal((await current(id)).review!.decision, null);
   assert.equal((await current(id)).review!.rules.atEnd, 'approve');
 
-  await o.applyToWaiting(db, at(HOUR)); // a shorter time never moves the promised deadline
+  await applyToWaiting(db, at(HOUR)); // a shorter time never moves the promised deadline
   assert.deepEqual((await current(id)).review!.deadline, at(2 * HOUR)());
   assert.equal((await current(id)).review!.rules.atEnd, 'flag');
   await db.query("update orders set settings = '{\"limit\": 300}' where id = $1", [id]);
-  await o.applyToWaiting(db, at(HOUR));
+  await applyToWaiting(db, at(HOUR));
   assert.deepEqual((await current(id)).review!.deadline, at(5 * HOUR)());
 
   const productId = (await db.query("insert into products (name, studio, settings) values ('P', 'upload', '{\"limit\": 30}') returning id::text")).rows[0]!.id as string;
-  const other = (await o.createOrder(db, SECRET, { ...input, productId }))!;
-  assert.equal((await o.orderSettings(db, other)).limit, 30);
+  const other = (await createOrder(db, SECRET, { ...input, productId }))!;
+  assert.equal((await orderSettings(db, other)).limit, 30);
 });
 
 test('extending, undoing and comments follow the settings', async () => {
   const no = await sent();
-  await assert.rejects(o.customerExtends(db, no.id, no.designId, at(0)), /cannot be extended/);
-  await o.customerApproves(db, no.id, no.designId, 1, at(0));
-  await assert.rejects(o.customerUndoes(db, no.id, no.designId, at(1)), /no longer/);
+  await assert.rejects(customerExtends(db, no.id, no.designId, at(0)), /cannot be extended/);
+  await customerApproves(db, no.id, no.designId, 1, at(0));
+  await assert.rejects(customerUndoes(db, no.id, no.designId, at(1)), /no longer/);
 
   const { id, designId } = await sent({ mayExtend: true, extendBy: 60, mayUndo: true, undoFor: 10, lateComments: false, commentPauses: true, checklist: [] });
-  await o.customerExtends(db, id, designId, at(0));
-  await assert.rejects(o.customerExtends(db, id, designId, at(0)), /cannot be extended/);
+  await customerExtends(db, id, designId, at(0));
+  await assert.rejects(customerExtends(db, id, designId, at(0)), /cannot be extended/);
   assert.deepEqual((await current(id)).review!.deadline, at(DAY + HOUR)());
-  await o.customerComments(db, id, designId, 'How big is it?', at(HOUR));
+  await customerComments(db, id, designId, 'How big is it?', at(HOUR));
   assert.equal((await current(id)).review!.paused, 'comment');
-  await o.ownerComments(db, id, '150 mm', at(5 * HOUR));
+  await ownerComments(db, id, '150 mm', at(5 * HOUR));
   assert.deepEqual((await current(id)).review!.deadline, at(DAY + 5 * HOUR)());
-  await o.customerApproves(db, id, designId, 0, at(6 * HOUR));
-  await assert.rejects(o.customerComments(db, id, designId, 'Hi', at(6 * HOUR)), /closed/);
-  await o.setStep(db, id, 'Engraved', at(6 * HOUR));
-  await assert.rejects(o.customerUndoes(db, id, designId, at(6 * HOUR)), /no longer/);
-  await o.setStep(db, id, null, at(6 * HOUR));
-  await o.customerUndoes(db, id, designId, at(6 * HOUR + 1000));
+  await customerApproves(db, id, designId, 0, at(6 * HOUR));
+  await assert.rejects(customerComments(db, id, designId, 'Hi', at(6 * HOUR)), /closed/);
+  await setStep(db, id, 'Engraved', at(6 * HOUR));
+  await assert.rejects(customerUndoes(db, id, designId, at(6 * HOUR)), /no longer/);
+  await setStep(db, id, null, at(6 * HOUR));
+  await customerUndoes(db, id, designId, at(6 * HOUR + 1000));
   assert.equal((await current(id)).review!.decision, null);
 });
 
 test('no more changes than included', async () => {
   const { id, designId } = await sent({ changesMax: 1, changesAfter: 'block', changeEffect: 'run' });
-  await o.customerAsksChange(db, id, designId, 'One', at(0));
-  await assert.rejects(o.customerAsksChange(db, id, designId, 'Two', at(0)), /No more changes/);
+  await customerAsksChange(db, id, designId, 'One', at(0));
+  await assert.rejects(customerAsksChange(db, id, designId, 'Two', at(0)), /No more changes/);
 });
 
 test('what the owner can do at any time', async () => {
   const { id } = await sent();
-  await o.ownerActs(db, id, { do: 'pause' }, at(HOUR));
+  await ownerActs(db, id, { do: 'pause' }, at(HOUR));
   assert.equal((await current(id)).review!.paused, 'owner');
-  await o.ownerActs(db, id, { do: 'extend', minutes: 60 }, at(HOUR));
-  await o.ownerActs(db, id, { do: 'resume' }, at(2 * HOUR));
+  await ownerActs(db, id, { do: 'extend', minutes: 60 }, at(HOUR));
+  await ownerActs(db, id, { do: 'resume' }, at(2 * HOUR));
   assert.deepEqual((await current(id)).review!.deadline, at(DAY + 2 * HOUR)());
-  await assert.rejects(o.ownerActs(db, id, { do: 'deadline', at: at(0)() }, at(2 * HOUR)), /future/);
-  await o.ownerActs(db, id, { do: 'deadline', at: at(9 * DAY)() }, at(2 * HOUR));
-  await o.ownerActs(db, id, { do: 'approve' }, at(3 * HOUR));
-  await o.setStep(db, id, 'Packed', at(3 * HOUR));
-  await o.ownerActs(db, id, { do: 'reopen' }, at(4 * HOUR));
-  assert.equal((await o.readOrder(db, id))!.step, null);
+  await assert.rejects(ownerActs(db, id, { do: 'deadline', at: at(0)() }, at(2 * HOUR)), /future/);
+  await ownerActs(db, id, { do: 'deadline', at: at(9 * DAY)() }, at(2 * HOUR));
+  await ownerActs(db, id, { do: 'approve' }, at(3 * HOUR));
+  await setStep(db, id, 'Packed', at(3 * HOUR));
+  await ownerActs(db, id, { do: 'reopen' }, at(4 * HOUR));
+  assert.equal((await readOrder(db, id))!.step, null);
   assert.deepEqual((await current(id)).review!.deadline, at(DAY + 4 * HOUR)());
-  await assert.rejects(o.setStep(db, id, 'Packed', at(4 * HOUR)), /not approved/);
-  await assert.rejects(o.ownerActs(db, await order(), { do: 'pause' }), /No design/);
+  await assert.rejects(setStep(db, id, 'Packed', at(4 * HOUR)), /not approved/);
+  await assert.rejects(ownerActs(db, await order(), { do: 'pause' }), /No design/);
 });
 
 test('one customer never reaches another order', async () => {
   const a = await sent(), b = await sent();
   // Actions take the order from the session, so a foreign design id is refused.
-  for (const act of [o.customerApproves(db, a.id, b.designId, 1, at(0)), o.customerComments(db, a.id, b.designId, 'x', at(0)), o.customerAsksChange(db, a.id, b.designId, 'x', at(0))]) {
-    await assert.rejects(act, o.Refused);
+  for (const act of [customerApproves(db, a.id, b.designId, 1, at(0)), customerComments(db, a.id, b.designId, 'x', at(0)), customerAsksChange(db, a.id, b.designId, 'x', at(0))]) {
+    await assert.rejects(act, Refused);
   }
-  await assert.rejects(o.sendDesign(db, a.id, await o.saveDesign(db, b.id, design), at(0)), /no longer exists/);
-  assert.equal((await o.readComments(db, b.id)).length, 0);
+  await assert.rejects(sendDesign(db, a.id, await saveDesign(db, b.id, design), at(0)), /no longer exists/);
+  assert.equal((await readComments(db, b.id)).length, 0);
 });
 
 test('codes: sign in, replace, expire', async () => {
   const { id, designId } = await sent();
   const works = async (orderId: string, now = new Date()) => codeWorks((await current(orderId))?.review ?? null, now);
-  const code = (await o.readOrderCode(db, SECRET, id))!;
+  const code = (await readOrderCode(db, SECRET, id))!;
   assert.match(code, /^[2-9A-HJ-NP-Z]{5}-[2-9A-HJ-NP-Z]{5}$/);
   const result = await signIn(db, SECRET, ` ${code.toLowerCase().replace('-', ' ')} `, '1.1.1.1', 30, works);
   assert.ok('token' in result);
   assert.deepEqual(await findSession(db, SECRET, result.token), { owner: false, orderId: id });
   assert.equal(await findSession(db, 'y'.repeat(40), result.token), null);
 
-  await o.replaceCode(db, SECRET, id);
+  await replaceCode(db, SECRET, id);
   assert.equal(await findSession(db, SECRET, result.token), null);
   assert.deepEqual(await signIn(db, SECRET, code, '1.1.1.1', 30, works), { problem: 'wrong' });
 
-  await o.customerApproves(db, id, designId, 1, at(0));
-  const next = (await o.readOrderCode(db, SECRET, id))!;
+  await customerApproves(db, id, designId, 1, at(0));
+  const next = (await readOrderCode(db, SECRET, id))!;
   const muchLater = (orderId: string) => works(orderId, at(91 * DAY)());
   assert.deepEqual(await signIn(db, SECRET, next, '1.1.1.1', 30, muchLater), { problem: 'wrong' });
   assert.equal(readCode('ABCDE-FGH'), null);
-  assert.equal(await o.readOrderCode(db, 'y'.repeat(40), id), null);
+  assert.equal(await readOrderCode(db, 'y'.repeat(40), id), null);
 });
 
 test('guessing is limited per network, also for the owner', async () => {
   const works = async () => true;
-  const right = (await o.readOrderCode(db, SECRET, await order()))!;
+  const right = (await readOrderCode(db, SECRET, await order()))!;
   for (let i = 0; i < 10; i++) assert.deepEqual(await signIn(db, SECRET, 'AAAAA-AAAAA', '2.2.2.2', 30, works), { problem: 'wrong' });
   assert.deepEqual(await signIn(db, SECRET, right, '2.2.2.2', 30, works), { problem: 'limit' });
   assert.deepEqual(await signInAsOwner(db, SECRET, 'a'.repeat(20), 'a'.repeat(20), '2.2.2.2'), { problem: 'limit' });
@@ -200,16 +210,16 @@ test('sealed values cannot be read for another purpose or changed', () => {
 
 test('the list, and deleting an order with everything in it', async () => {
   const { id, designId } = await sent();
-  await o.customerComments(db, id, designId, 'Hello', at(0));
-  await o.saveDesign(db, id, design);
-  const listed = (await o.listOrders(db)).find(x => x.id === id)!;
+  await customerComments(db, id, designId, 'Hello', at(0));
+  await saveDesign(db, id, design);
+  const listed = (await listOrders(db)).find(x => x.id === id)!;
   assert.deepEqual([listed.unread, listed.draft, listed.number], [1, true, 1]);
-  await o.deleteOrder(db, id);
+  await deleteOrder(db, id);
   for (const table of ['designs', 'comments', 'events']) {
     assert.equal((await db.query(`select count(*)::int as n from ${table} where order_id = $1`, [id])).rows[0]!.n, 0);
   }
-  assert.equal(await o.readOrder(db, id), null);
-  assert.equal(await o.readOrder(db, "1' or 1=1"), null);
+  assert.equal(await readOrder(db, id), null);
+  assert.equal(await readOrder(db, "1' or 1=1"), null);
 });
 
 test('one IPv6 connection counts as one network', () => {

@@ -1,0 +1,66 @@
+/* Colours, text and the frame of every page. The shop’s own colours come from /look.css. */
+
+:root {
+  --muted: color-mix(in srgb, var(--ink) 68%, var(--surface));
+  --line: color-mix(in srgb, var(--ink) 14%, var(--surface));
+  --control: color-mix(in srgb, var(--ink) 50%, var(--surface));
+  --radius: 0.875rem;
+}
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body {
+  --wide: 48rem;
+  --side: max(1rem, (100% - var(--wide)) / 2);
+  margin: 0;
+  min-height: 100vh;
+  background: var(--page);
+  color: var(--ink);
+  font: 1rem/1.5 system-ui, -apple-system, "Segoe UI", sans-serif;
+  overflow-wrap: break-word;
+}
+body:has(.mid, .show, .gallery, .how) { --wide: 72rem; }
+body:has(.wide) { --wide: 90rem; }
+
+h1, h2, h3, p, ul, ol, dl, dd, figure, fieldset { margin: 0; }
+h1, h2 { font-family: var(--heading), Georgia, serif; font-weight: 400; text-wrap: balance; }
+h1 { font-size: clamp(1.75rem, 1.4rem + 1.6vw, 2.5rem); line-height: 1.15; }
+h2 { font-size: 1.375rem; line-height: 1.3; }
+h3 { font-size: 1rem; }
+a { color: var(--accent); }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+main, .stack { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem; }
+main:focus { outline: none; }
+.pre { white-space: pre-wrap; }
+.muted { color: var(--muted); font-size: 0.875rem; }
+.problem { color: var(--bad); font-weight: 600; }
+.problem:empty { display: none; }
+.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.skip { position: absolute; left: -999rem; }
+.skip:focus { left: 1rem; top: 0.5rem; padding: 0.5rem; background: var(--surface); }
+
+.site-header, main, footer { padding-inline: var(--side); }
+main { padding-block: 1.5rem 3rem; overflow-x: clip; }
+main:has(> .night:first-child) { padding-top: 0; }
+.site-header { background: var(--stage); color: var(--on-stage); }
+.site-header a { display: inline-flex; align-items: center; gap: 0.625rem; padding: 0.625rem 0; color: inherit; font: 400 1.375rem/1.2 var(--heading), Georgia, serif; text-decoration: none; }
+.site-header img { display: block; max-height: 3rem; max-width: 12rem; }
+footer { padding-block: 0 2rem; color: var(--muted); font-size: 0.875rem; }
+
+/* The dark part of a page, from edge to edge: the lamp is what gives light. */
+.night, .order-head {
+  --ink: var(--on-stage); --surface: var(--stage); --accent-line: var(--on-stage);
+  --muted: color-mix(in srgb, var(--on-stage) 72%, var(--stage));
+  --line: color-mix(in srgb, var(--on-stage) 18%, var(--stage));
+  --control: color-mix(in srgb, var(--on-stage) 50%, var(--stage));
+  --bad: #ff9a90;
+  background: var(--stage); color: var(--on-stage);
+}
+.night { box-shadow: 0 0 0 100vmax var(--stage); clip-path: inset(0 -100vmax); }
+/* The main button is lit, too. */
+.night .button.primary, .order-head .button.primary { border-color: var(--glow); background: var(--glow); color: var(--on-glow); }
+.night .button.primary:hover:not(:disabled), .order-head .button.primary:hover { background: color-mix(in srgb, var(--glow) 85%, white); }
+.night .status { border-color: var(--glow); background: color-mix(in srgb, var(--glow) 10%, var(--stage)); }
+.night .link, .night a:not(.button) { color: inherit; }
+.night :focus-visible, .order-head :focus-visible, .site-header :focus-visible { outline-color: var(--on-stage); }
+.night .with-icon svg { color: var(--glow); }

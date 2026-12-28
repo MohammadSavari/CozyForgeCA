@@ -1,5 +1,6 @@
-import { CUSTOMER_COOKIE, OWNER_COOKIE } from '@/lib/cookie';
-import { stopSession } from '@/lib/session';
+
+import { CUSTOMER_COOKIE, OWNER_COOKIE } from '@/features/access/cookies';
+import { stopSession } from '@/features/access/session';
 
 // An ordinary form post rather than a server action: the full page load clears the
 // pages the browser holds in memory, so the back button shows nothing private.

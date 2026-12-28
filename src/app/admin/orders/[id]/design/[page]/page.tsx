@@ -1,14 +1,15 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { StudioFrame } from '@/components/studio-frame';
-import { db } from '@/lib/db';
-import { EXAMPLES } from '@/lib/examples';
-import { orderSettings, readDesigns, readOrder } from '@/lib/orders';
-import { readWishes } from '@/lib/personalization';
-import { readProducts } from '@/lib/products';
-import { requireOwner } from '@/lib/session';
-import { STUDIOS } from '../../../../../../../studios/index';
+import { db } from '@/core/db';
+import { requireOwner } from '@/features/access/session';
+import { readDesigns } from '@/features/orders/designs';
+import { readWishes } from '@/features/orders/personalization';
+import { orderSettings, readOrder } from '@/features/orders/read';
+import { readProducts } from '@/features/products/products';
+import { EXAMPLES } from '@/features/studios/examples';
+import { STUDIOS } from '@/features/studios/studios';
+import { StudioFrame } from './studio-frame';
 
 export const metadata: Metadata = { title: 'Design' };
 

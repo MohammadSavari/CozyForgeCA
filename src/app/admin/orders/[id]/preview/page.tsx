@@ -1,9 +1,10 @@
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { CustomerView } from '@/components/customer-view';
-import { db } from '@/lib/db';
-import { readDesigns, readOrder, reviewIfSent } from '@/lib/orders';
-import { requireOwner } from '@/lib/session';
+import { CustomerView } from '@/app/design/customer-view';
+import { db } from '@/core/db';
+import { requireOwner } from '@/features/access/session';
+import { readDesigns } from '@/features/orders/designs';
+import { readOrder, reviewIfSent } from '@/features/orders/read';
 
 // What the customer will see if the newest design is sent now.
 export default async function PreviewPage({ params }: PageProps<'/admin/orders/[id]/preview'>) {

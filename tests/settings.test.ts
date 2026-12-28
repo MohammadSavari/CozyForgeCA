@@ -1,6 +1,10 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { check, clean, durationText, FIELDS, fieldOf, fill, KEYS, nameAndColor, readForm, resolve, RULE_KEYS, split } from '../src/lib/settings.ts';
+import { durationText, split } from '../src/features/settings/duration.ts';
+import { fieldOf, FIELDS, KEYS } from '../src/features/settings/fields.ts';
+import { readForm } from '../src/features/settings/form.ts';
+import { check, clean, resolve, RULE_KEYS } from '../src/features/settings/settings.ts';
+import { fill, nameAndColor } from '../src/features/settings/text.ts';
 
 test('every starting value is valid, and texts that must mention something do', () => {
   for (const key of KEYS) {

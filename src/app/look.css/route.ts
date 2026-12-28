@@ -1,4 +1,5 @@
-import { shop } from '@/lib/session';
+
+import { shop } from '@/features/settings/shop';
 
 // The shop's colours, from the settings.
 const light = (color: string) => {

@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { applyMigrations } from '../db/migrations.mts';
-import { finishConnect, importReceipts, personalizationOf, readConnection, startConnect, sync, type Fetch, type Receipt, type Run } from '../src/lib/etsy.ts';
-import { readDate, readTime, readWishes } from '../src/lib/personalization.ts';
+import { type Fetch, finishConnect, importReceipts, personalizationOf, readConnection, type Receipt, type Run, startConnect, sync } from '../src/features/etsy/etsy.ts';
+import { readDate, readTime, readWishes } from '../src/features/orders/personalization.ts';
 import { memoryDatabase } from './memory.ts';
 
 const SECRET = 'x'.repeat(40);

@@ -1,6 +1,8 @@
-import { db } from '@/lib/db';
-import { isPicture, kindOf, save } from '@/lib/files';
-import { ownerCall } from '@/lib/session';
+
+import { db } from '@/core/db';
+import { isPicture, kindOf, save } from '@/core/files';
+import { ownerCall } from '@/features/access/session';
+import { storeLogo } from '@/features/settings/store';
 
 export async function POST(request: Request) {
   const refused = await ownerCall();
@@ -14,8 +16,6 @@ export async function POST(request: Request) {
     if (!kind || !isPicture(kind)) return Response.json({ error: 'The logo must be a PNG, JPG or WebP picture.' }, { status: 400 });
     key = await save('shop', kind, data);
   }
-  await db().query(
-    `insert into settings (data) values (jsonb_strip_nulls(jsonb_build_object('_logo', $1::text)))
-     on conflict (only_row) do update set data = jsonb_strip_nulls(settings.data || jsonb_build_object('_logo', $1::text))`, [key]);
+  await storeLogo(db(), key);
   return Response.json({ to: '/admin/settings' });
 }

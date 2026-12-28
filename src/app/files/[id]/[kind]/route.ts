@@ -1,8 +1,9 @@
-import { download } from '../../../../../db/storage.mts';
-import { db } from '@/lib/db';
-import { typeOf } from '@/lib/files';
-import { currentDesign, readDesigns, readOrder } from '@/lib/orders';
-import { customerOrder, isOwner } from '@/lib/session';
+
+import { db } from '@/core/db';
+import { download, typeOf } from '@/core/files';
+import { customerOrder, isOwner } from '@/features/access/session';
+import { currentDesign, orderOfDesign, readDesigns } from '@/features/orders/designs';
+import { readOrder } from '@/features/orders/read';
 
 const none = () => new Response('Not found', { status: 404 });
 
@@ -14,7 +15,7 @@ export async function GET(request: Request, { params }: RouteContext<'/files/[id
   const customer = kind === 'preview' ? await customerOrder() : null;
   if (!owner && !customer) return none();
 
-  const orderId = (await db().query('select order_id::text from designs where id = $1', [id])).rows[0]?.order_id as string | undefined;
+  const orderId = await orderOfDesign(db(), id);
   if (!orderId || (!owner && orderId !== customer)) return none();
   const designs = await readDesigns(db(), orderId);
   const design = designs.find(d => d.id === id)!;

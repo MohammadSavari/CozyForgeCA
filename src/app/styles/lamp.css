@@ -1,0 +1,42 @@
+/* A lamp on its stand, and the laser that engraves it. */
+
+.scene { width: min(100%, 24rem); height: auto; }
+
+/* A lamp on its stand. The light on the table goes out with the lamp. */
+.lamp-body { position: relative; display: block; width: fit-content; max-width: 100%; }
+.lamp-body img { position: relative; z-index: 1; display: block; width: auto; max-width: 100%; height: auto; }
+.stand { position: relative; display: block; overflow: visible; width: 100%; height: auto; margin-top: -1.5%; }
+.lamp { display: grid; justify-items: center; gap: 1.25rem; }
+.lamp img { max-height: 68vh; }
+.lamp img, .stand-light { transition: filter 0.4s, opacity 0.4s; }
+.lamp:has(.switch input:not(:checked)) img { filter: grayscale(1); opacity: 0.4; }
+.lamp:has(.switch input:not(:checked)) .stand-light { opacity: 0; }
+.switch { display: inline-flex; align-items: center; gap: 0.625rem; min-height: 2.75rem; cursor: pointer; }
+.switch input { appearance: none; position: relative; width: 3.25rem; height: 1.875rem; margin: 0; border: 2px solid var(--control); border-radius: 1rem; background: transparent; cursor: pointer; }
+.switch input::before { content: ""; position: absolute; top: 0.25rem; left: 0.25rem; width: 1.125rem; height: 1.125rem; border-radius: 50%; background: var(--control); transition: transform 0.2s; }
+.switch input:checked { border-color: var(--glow); background: var(--glow); }
+.switch input:checked::before { background: var(--on-glow); transform: translateX(1.375rem); }
+.show .scene { justify-self: center; max-width: 15rem; }
+@media (min-width: 56rem) { .show:has(.lamp) { grid-template-columns: 1.2fr 1fr; } .answers:has(> :nth-child(2)) { grid-template-columns: 1fr 1fr; } }
+
+.stage { overflow: hidden; border-radius: var(--radius); background: var(--stage); }
+.stage img { display: block; width: 100%; max-height: 80vh; object-fit: contain; }
+.stage a { display: block; }
+
+/* What the lamp lights, in the colour of its LEDs. */
+.lit-fill { fill: var(--glow); }
+.lit-line { stroke: var(--glow); }
+.lit-stop { stop-color: var(--glow); }
+.lit-core { stroke: color-mix(in srgb, var(--glow) 40%, white); }
+
+/* The welcome picture: the laser follows the line it burns, then the lamp lights up. */
+.scene-laser { opacity: 0; }
+@media (prefers-reduced-motion: no-preference) {
+  .scene-line { stroke-dasharray: 1; animation: engrave 3.6s 0.4s linear both; }
+  .scene-laser { offset-path: path("M160 178C112 146 96 122 96 98C96 78 110 66 127 66C141 66 153 74 160 88C167 74 179 66 193 66C210 66 224 78 224 98C224 122 208 146 160 178Z"); offset-rotate: 0deg; animation: follow 3.6s 0.4s linear both; }
+  .scene-light { animation: light 1.2s 4s ease-out both; }
+  html { scroll-behavior: smooth; }
+}
+@keyframes engrave { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+@keyframes follow { 0% { offset-distance: 0%; opacity: 1; } 97% { opacity: 1; } 100% { offset-distance: 100%; opacity: 0; } }
+@keyframes light { from { opacity: 0.12; } to { opacity: 1; } }

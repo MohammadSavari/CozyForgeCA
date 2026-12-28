@@ -1,0 +1,37 @@
+/* The sign-in page and the examples. */
+
+.welcome { display: grid; gap: 1rem 3rem; align-items: center; justify-items: center; padding: 1rem 0 3rem; }
+.welcome > .stack { width: 100%; max-width: 24rem; }
+.welcome .button { justify-self: stretch; min-height: 3.25rem; }
+@media (min-width: 48rem) { .welcome { grid-template-columns: 1fr 1fr; } }
+.welcome { min-height: min(40rem, calc(100vh - 3.5rem)); align-content: center; }
+.welcome:last-child { min-height: calc(100vh - 3.5rem); margin-bottom: -3rem; }
+
+.how { display: grid; gap: 1.5rem; padding: 2.5rem 0; }
+.how h2, .teaser h2 { font-size: 1.875rem; text-align: center; }
+.how ol { display: grid; gap: 2rem 3rem; padding: 0; list-style: none; }
+.how li { display: grid; grid-template-columns: 5.5rem minmax(0, 1fr); gap: 0.25rem 1.25rem; align-content: center; }
+.how svg { grid-row: span 2; width: 5.5rem; height: 5.5rem; padding: 1.125rem; border-radius: 50%; background: var(--stage); color: var(--glow); stroke-width: 1.5; }
+.how h3 { align-self: end; font-size: 1.125rem; }
+.how p { color: var(--muted); }
+@media (min-width: 48rem) {
+  .how ol { grid-template-columns: repeat(3, 1fr); }
+  .how li { grid-template-columns: 1fr; justify-items: center; align-content: start; text-align: center; }
+  .how svg { width: 7rem; height: 7rem; padding: 1.5rem; margin-bottom: 0.75rem; }
+}
+
+/* Example lamps */
+.teaser { display: grid; justify-items: center; gap: 2rem; padding: 3rem 0 3.5rem; margin-bottom: -3rem; }
+.shelf { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2rem 1.25rem; align-items: end; justify-items: center; width: 100%; }
+.shelf img { max-height: 21rem; }
+.shelf a { transition: transform 0.2s; }
+.shelf a:hover { transform: translateY(-0.375rem); }
+@media (min-width: 48rem) { .shelf { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 2rem; } }
+
+.gallery { display: grid; gap: 2.5rem; padding: 1.5rem 0 4rem; margin-bottom: -3rem; }
+.gallery > header { display: grid; gap: 0.75rem; max-width: 40rem; }
+.gallery > header p { font-size: 1.125rem; }
+.gallery ul { display: grid; grid-template-columns: repeat(auto-fit, minmax(9.5rem, 1fr)); gap: 1rem 1.25rem; padding: 0; margin-top: 1rem; list-style: none; }
+.gallery li { display: grid; grid-row: span 2; grid-template-rows: subgrid; }
+.gallery figure { display: grid; align-items: end; justify-items: center; padding-bottom: 1rem; }
+.gallery img { max-height: 26rem; }

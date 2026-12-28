@@ -1,15 +1,19 @@
 /* eslint-disable @next/next/no-img-element -- private pictures, which the image optimizer must not keep */
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { StudioPicture } from '@/components/example';
-import { Icon, TimeBar, type IconName } from '@/components/graphics';
-import { StateBadge, stateColor, stateName } from '@/components/state-badge';
-import { db, transaction } from '@/lib/db';
-import { listOrders, ordersDue, settleOrder, stateOf, type State } from '@/lib/orders';
-import { readProducts } from '@/lib/products';
-import { requireOwner, shop } from '@/lib/session';
-import { nameAndColor } from '@/lib/settings';
-import { span, when } from '@/lib/wording';
+import { db, transaction } from '@/core/db';
+import { requireOwner } from '@/features/access/session';
+import { ordersDue, settleOrder } from '@/features/orders/locked';
+import { listOrders } from '@/features/orders/read';
+import { type State, stateOf } from '@/features/orders/types';
+import { span, when } from '@/features/orders/wording';
+import { readProducts } from '@/features/products/products';
+import { shop } from '@/features/settings/shop';
+import { nameAndColor } from '@/features/settings/text';
+import { StudioPicture } from '@/features/studios/pictures';
+import { Icon, type IconName } from '@/ui/icons';
+import { TimeBar } from '@/ui/progress';
+import { StateBadge, stateColor, stateName } from './state-badge';
 
 export const metadata: Metadata = { title: 'Orders' };
 const STATES: State[] = ['design', 'waiting', 'changes', 'expired', 'approved'];

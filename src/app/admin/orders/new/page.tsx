@@ -1,10 +1,10 @@
 import type { Metadata } from 'next';
-import { ActionForm } from '@/components/action-form';
-import { OrderFields } from '@/components/order-fields';
-import { db } from '@/lib/db';
-import { readProducts } from '@/lib/products';
-import { requireOwner } from '@/lib/session';
-import { addOrder } from '../../actions';
+import { db } from '@/core/db';
+import { requireOwner } from '@/features/access/session';
+import { readProducts } from '@/features/products/products';
+import { ActionForm } from '@/ui/action-form';
+import { addOrder } from '../actions';
+import { OrderFields } from '../order-fields';
 
 export const metadata: Metadata = { title: 'Add an order' };
 

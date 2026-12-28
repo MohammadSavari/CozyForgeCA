@@ -1,22 +1,25 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { ActionForm } from '@/components/action-form';
-import { StudioPicture } from '@/components/example';
-import { ProductForm } from '@/components/product-form';
-import { SettingsForm } from '@/components/settings-form';
-import { db } from '@/lib/db';
-import { shopSettings } from '@/lib/orders';
-import { readProducts } from '@/lib/products';
-import { requireOwner } from '@/lib/session';
-import { clean, KEYS, resolve, type Changes } from '@/lib/settings';
-import { STUDIOS } from '../../../../studios/index';
-import { removeProduct } from '../actions';
+import { db } from '@/core/db';
+import { requireOwner } from '@/features/access/session';
+import { readProducts } from '@/features/products/products';
+import type { Changes } from '@/features/settings/field-types';
+import { KEYS } from '@/features/settings/fields';
+import { clean, resolve } from '@/features/settings/settings';
+import { SettingsForm } from '@/features/settings/settings-form';
+import { storedSettings } from '@/features/settings/shop';
+import { StudioPicture } from '@/features/studios/pictures';
+import { STUDIOS } from '@/features/studios/studios';
+import { ActionForm } from '@/ui/action-form';
+import { saveSettings } from '../settings/actions';
+import { removeProduct } from './actions';
+import { ProductForm } from './product-form';
 
 export const metadata: Metadata = { title: 'Lamp types' };
 
 export default async function ProductsPage({ searchParams }: PageProps<'/admin/products'>) {
   await requireOwner();
-  const [products, ofShop] = [await readProducts(db()), clean(await shopSettings(db()))];
+  const [products, ofShop] = [await readProducts(db()), clean(await storedSettings())];
   const { id } = await searchParams;
   const chosen = products.find(p => p.id === id);
   if (chosen) {
@@ -27,7 +30,7 @@ export default async function ProductsPage({ searchParams }: PageProps<'/admin/p
         <h1>{chosen.name}</h1>
         <section className="card"><ProductForm key={chosen.id} product={chosen} studios={STUDIOS} /></section>
         <h2>Settings for this lamp type</h2>
-        <SettingsForm level="product" id={chosen.id} own={clean(chosen.settings) as Changes} defaults={resolve(ofShop)} sources={sources}
+        <SettingsForm action={saveSettings} level="product" id={chosen.id} own={clean(chosen.settings) as Changes} defaults={resolve(ofShop)} sources={sources}
           groups={['light', 'time', 'end', 'comments', 'customer', 'access', 'page', 'states', 'message']} />
         <details className="card">
           <summary>Delete this lamp type</summary>

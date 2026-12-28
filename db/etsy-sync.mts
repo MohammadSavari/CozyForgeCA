@@ -1,5 +1,5 @@
+import { etsyApp, readConnection, type Run, sync } from '../src/features/etsy/etsy.ts';
 import { run, setting, withDatabase } from './connect.mts';
-import { etsyApp, readConnection, sync, type Run } from '../src/lib/etsy.ts';
 
 // Run by a Railway cron service. Does nothing until an Etsy shop is connected on the settings page.
 await run('Etsy sync', async () => {

@@ -1,0 +1,42 @@
+/* Boxes, buttons, forms and labels. */
+
+.with-icon { display: flex; align-items: center; gap: 0.625rem; }
+.with-icon svg { flex: none; color: var(--accent); }
+.ideas-box { display: grid; gap: 0.5rem; }
+.ideas { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.ideas button { min-height: 2.25rem; padding: 0.25rem 0.875rem; border: 1px solid var(--line); border-radius: 2rem; background: color-mix(in srgb, var(--accent) 8%, var(--surface)); color: var(--ink); font: inherit; font-size: 0.9375rem; cursor: pointer; }
+.ideas button:hover { border-color: var(--accent); }
+
+.card { display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; gap: 0.75rem; padding: 1.25rem; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); }
+.row { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 0.75rem; }
+.between { justify-content: space-between; }
+.link { justify-self: start; padding: 0.75rem 0; border: 0; background: none; color: var(--accent); font: inherit; text-decoration: underline; cursor: pointer; }
+
+.button { display: inline-flex; align-items: center; justify-content: center; min-height: 2.75rem; padding: 0.5rem 1rem; border: 1px solid var(--control); border-radius: 0.5rem; background: transparent; color: var(--ink); font: inherit; font-weight: 600; text-decoration: none; cursor: pointer; }
+.button:hover:not(:disabled) { background: color-mix(in srgb, var(--ink) 8%, transparent); }
+.button.primary:hover:not(:disabled) { background: color-mix(in srgb, var(--accent) 86%, var(--on-accent)); }
+.button:disabled { opacity: 0.55; cursor: default; }
+.button.primary { border-color: var(--accent); background: var(--accent); color: var(--on-accent); }
+.button.danger { border-color: var(--bad); color: var(--bad); }
+
+.form { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.75rem; }
+.form > button { justify-self: start; }
+label { display: grid; gap: 0.25rem; font-weight: 600; }
+label.tick { display: flex; align-items: flex-start; gap: 0.625rem; padding: 0.375rem 0; font-weight: 400; }
+label.tick input { flex: none; width: 1.25rem; height: 1.25rem; margin: 0.125rem 0 0; accent-color: var(--accent); }
+input:not([type=checkbox], [type=radio], [type=color]), select, textarea { width: 100%; min-height: 2.75rem; padding: 0.5rem 0.75rem; border: 1px solid var(--control); border-radius: 0.5rem; background: var(--surface); color: var(--ink); font: inherit; font-weight: 400; }
+input[type=color] { width: 4rem; height: 2.75rem; padding: 0.125rem; border: 1px solid var(--control); border-radius: 0.5rem; background: none; }
+textarea { min-height: 6rem; resize: vertical; }
+.code-field { max-width: 18rem; font-family: ui-monospace, Consolas, monospace !important; font-size: 1.25rem !important; letter-spacing: 0.08em; text-transform: uppercase; }
+.two { display: grid; grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr)); gap: 0.75rem; }
+summary:has(> svg) { display: flex; align-items: center; gap: 0.75rem; }
+summary > svg { flex: none; color: var(--accent); }
+summary:has(> svg)::after { content: ""; width: 0.5rem; height: 0.5rem; margin: 0 0.25rem 0 auto; border: solid var(--control); border-width: 0 2px 2px 0; transform: rotate(45deg); }
+[open] > summary::after { transform: rotate(225deg) !important; }
+summary { padding: 0.5rem 0; font-weight: 600; cursor: pointer; }
+details > :nth-child(2) { margin-top: 0.5rem; }
+
+.badge { display: inline-block; padding: 0.125rem 0.625rem; border: 1px solid currentColor; border-radius: 1rem; font-size: 0.875rem; font-weight: 600; white-space: nowrap; }
+.count { display: inline-block; padding: 0 0.5rem; border-radius: 1rem; background: var(--accent); color: var(--on-accent); font-size: 0.8125rem; font-weight: 700; }
+.plain { display: contents; }
+.plain > .button:not(.primary) { justify-self: start; }

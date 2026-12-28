@@ -1,9 +1,10 @@
 import { cookies } from 'next/headers';
-import { unseal } from '@/lib/accounts';
-import { transaction } from '@/lib/db';
-import { etsyApp, finishConnect } from '@/lib/etsy';
-import { authSecret, isOwner } from '@/lib/session';
-import { ETSY_COOKIE, etsyRedirect } from '@/lib/site';
+import { transaction } from '@/core/db';
+import { authSecret } from '@/core/env';
+import { unseal } from '@/core/secrets';
+import { isOwner } from '@/features/access/session';
+import { ETSY_COOKIE, etsyRedirect } from '@/features/etsy/address';
+import { etsyApp, finishConnect } from '@/features/etsy/etsy';
 
 // Etsy sends the owner back here with a code that is exchanged for access.
 export async function GET(request: Request) {
