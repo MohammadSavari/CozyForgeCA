@@ -59,7 +59,14 @@
 .yours { display: grid; grid-template-columns: minmax(0, 1fr); gap: 2rem; padding-top: 2.5rem; border-top: 1px solid var(--line); scroll-margin-top: 1rem; }
 .yours[hidden] { display: none; }
 .yours > figure { align-content: start; gap: 1rem; }
-.yours > figure img { max-height: 20rem; }
+.yours > figure :is(img, .live svg) { max-height: 20rem; }
+/* On a phone, the lamp stays in sight while its words and font are chosen below it. */
+@media (max-width: 55.99rem) and (min-height: 36rem) {
+  .yours > .follows { position: sticky; top: 0; z-index: 3; padding: 1rem 1rem 0.75rem; }
+  .yours > .follows :is(img, .live svg) { max-height: 11rem; }
+  .yours > .follows figcaption { display: none; }
+  .yours input { scroll-margin-top: 17rem; }
+}
 .yours .stack { gap: 1.5rem; max-width: 40rem; }
 @media (min-width: 56rem) { .yours { grid-template-columns: 1fr 1.4fr; } .yours > figure { position: sticky; top: 2rem; align-self: start; } }
 .lettering { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(15rem, 100%), 1fr)); gap: 0.75rem; }

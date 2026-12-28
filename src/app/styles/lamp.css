@@ -7,7 +7,10 @@
 /* The light around the lamp. The dark of the picture is that of the page, so "lighten" lets the light through. */
 .lamp-body::before { content: ""; position: absolute; inset: -14% -22% -4%; background: radial-gradient(closest-side, color-mix(in srgb, var(--glow) 22%, transparent), transparent); transition: opacity 0.4s; pointer-events: none; }
 .lamp-body img { mix-blend-mode: lighten; position: relative; z-index: 1; display: block; width: auto; max-width: 100%; height: auto; }
-.stand { position: relative; display: block; overflow: visible; width: 100%; height: auto; margin-top: -1.5%; }
+/* As wide as the lamp. With "width: 100%" its own 300 px would make the lamp wider than a small picture. */
+.live { display: contents; }
+.lamp-body .live svg { mix-blend-mode: lighten; position: relative; z-index: 1; display: block; width: auto; max-width: 100%; height: auto; color: color-mix(in srgb, var(--glow) 55%, white); filter: drop-shadow(0 0 1px var(--glow)) drop-shadow(0 0 5px color-mix(in srgb, var(--glow) 45%, transparent)); }
+.stand { position: relative; display: block; overflow: visible; width: 0; min-width: 100%; height: auto; margin-top: -1.5%; }
 .lamp { display: grid; justify-items: center; gap: 1.25rem; }
 .lamp img { max-height: 68vh; }
 .lamp img, .stand-light { transition: filter 0.4s, opacity 0.4s; }

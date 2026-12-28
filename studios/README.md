@@ -32,7 +32,7 @@ The server converts text and lines to shapes and refuses a file that breaks a ru
 
 [examples.json](examples.json) lists the examples shown beside the design page and in the public gallery. Each has a `slug`, the `studio` it belongs to, an `occasion` (see `MOMENTS` in [index.ts](index.ts)), a `title`, a `text` and the `state` that `getState()` returns. Its picture is `examples/<slug>.webp`, made by `npm run examples` with the light `#ffcf94` on `#14110d`; the site shows it in the shop's own light.
 
-To add one, copy a line, give it a new `slug` and `title`, change the `state` and run `npm run examples`. It draws every example without a picture, with the same check as for an order; `npm run examples -- paris` draws one again.
+To add one, copy a line, give it a new `slug` and `title`, change the `state` and run `npm run examples`. It draws every example without a picture, with the same check as for an order; `npm run examples -- paris` draws one again. Then run `npm run live` (or `npm run live -- paris`) for the live preview, below.
 
 The shop is in Canada, so Canadian places come first in the file: a test checks the first three lamps of every occasion. Show the whole country, from coast to coast to coast, in English and French. Lamps from elsewhere come after them, because many people here also have a home abroad. Do not use Indigenous art, symbols or words as decoration.
 
@@ -55,11 +55,18 @@ Too many choices make people put off a decision, or doubt it afterwards, above a
 | Show three lamps, and three more at each click | There can be many examples without a wall of them | `chooser.tsx`, **Examples shown at once** in the settings |
 | Start from a finished lamp, with one suggestion | Adjusting is easier than composing | `examples.json` |
 | Show their own words at once | It becomes their lamp | `src/app/examples/chooser.tsx` |
+| A second line is optional, and only for lamps that have one | Names or a date make it theirs. Without it, the names of the example disappear as soon as they write a message | `chooser.tsx` |
 | Name fonts by feeling | "Romantic" says more than "Great Vibes" | `FEEL`, `FIRST_FONTS` in [index.ts](index.ts) |
 | Every question has an answer already | Doing nothing is always safe | `chooser.tsx` |
 | End clearly, with a text to copy | A finished choice is not doubted | `asks` in [index.ts](index.ts) |
 
 Only the settings with `"main": true` in `choices.json` are asked (`"for"` says for which lamps); all others are behind one button. A test allows five answers to who it is for, five occasions for each, with at least three examples, five fonts and, for each lamp, two more questions with five options. To add something there, take something else away.
+
+### The live preview
+
+What a visitor types or chooses is on the lamp at once. `npm run live` prepares one small file for each example, `live/<slug>.json.gz`: its streets, or its cloud, for every answer of the two main questions. The browser draws from that with the engine of `map-sky/`; for a cloud, it puts the new name in the place of the old one. No job runs on the server and nothing that is typed is sent. If something fails, the picture stays as it was. The owner can switch it off in the settings: **Examples: show the changes on the lamp at once**.
+
+Run `npm run live -- <slug>` after changing an example, and delete `live/` and run `npm run live` after changing a main question in `choices.json`; a test checks it. It fetches streets slowly, because the OpenStreetMap servers refuse many requests at once. If it stops with error 429, wait a few minutes and run it again.
 
 ### What makes a lamp personal
 

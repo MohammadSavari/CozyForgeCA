@@ -1,20 +1,22 @@
 'use client';
 
 import { useState } from 'react';
-import { fontsFor, mixed, orderText } from '@/features/studios/choosing';
+import { fontsFor, mixed, orderText, SECOND } from '@/features/studios/choosing';
 import type { Choice, Example } from '@/features/studios/examples';
+import { lookKey } from '@/features/studios/live';
 import { ExamplePicture, StudioIcon } from '@/features/studios/pictures';
 import type { Occasion } from '@/features/studios/studios';
 import { CopyText } from '@/ui/copy-text';
 import { Stand } from '@/ui/lamp';
+import { LiveLamp } from './live-lamp';
 
-export interface Item extends Omit<Example, 'state'> { font: string; words: string }
-type Texts = Record<'momentsTitle' | 'occasionsTitle' | 'notSure' | 'examplesPick' | 'examplesMore' | 'pickButton' | 'choicesTitle' | 'choicesText' | 'yourWords' | 'fontTitle' | 'asShown' | 'orderTitle' | 'orderText' | 'orderCopy', string>;
+export interface Item extends Omit<Example, 'state'> { font: string; words: string; second: string }
+type Texts = Record<'momentsTitle' | 'occasionsTitle' | 'notSure' | 'examplesPick' | 'examplesMore' | 'pickButton' | 'choicesTitle' | 'choicesText' | 'yourWords' | 'secondWords' | 'fontTitle' | 'asShown' | 'orderTitle' | 'orderText' | 'orderCopy', string>;
 
 // First who it is for, then the occasion (or "not sure"), then a lamp, then their own words on it. One question at a time, and each has a safe answer already.
 // What a visitor types stays in the browser.
-export function Chooser({ moments, start, startOccasion, first, kinds, choices, fonts, feel, texts: s }: {
-  moments: { slug: string; title: string; occasions: (Occasion & { examples: Item[] })[] }[]; start: string; startOccasion: string; first: number; kinds: { slug: string; title: string; asks: string[] }[];
+export function Chooser({ live, moments, start, startOccasion, first, kinds, choices, fonts, feel, texts: s }: {
+  live: boolean; moments: { slug: string; title: string; occasions: (Occasion & { examples: Item[] })[] }[]; start: string; startOccasion: string; first: number; kinds: { slug: string; title: string; asks: string[] }[];
   choices: Pick<Choice, 'title' | 'for' | 'labels'>[]; fonts: string[]; feel: Record<string, string>; texts: Texts;
 }) {
   const [moment, setMoment] = useState(start);
@@ -22,6 +24,7 @@ export function Chooser({ moments, start, startOccasion, first, kinds, choices, 
   const [shown, setShown] = useState(first);
   const [lamp, setLamp] = useState<Item | null>(null);
   const [words, setWords] = useState('');
+  const [second, setSecond] = useState('');
   const [font, setFont] = useState<string | null>(null);
   const [changes, setChanges] = useState<Record<string, string>>({});
   const { occasions } = moments.find(m => m.slug === moment)!;
@@ -33,6 +36,10 @@ export function Chooser({ moments, start, startOccasion, first, kinds, choices, 
   const offered = lamp ? fontsFor(lamp.font, words || lamp.words, fonts) : [];
   const chosen = font && offered.includes(font) ? font : offered[0]!;
   const mine = choices.filter(c => lamp && c.for.includes(lamp.studio));
+
+  const text = words.trim() || lamp?.words || '';
+  // Once somebody writes their own message, the names of the example are gone: the lamp shows what will be engraved.
+  const under = !kind?.asks.includes(SECOND) ? '' : second.trim() || (words.trim() ? '' : lamp?.second ?? '');
 
   return (
     <>
@@ -65,17 +72,22 @@ export function Chooser({ moments, start, startOccasion, first, kinds, choices, 
       <section id="yours" className="yours" hidden={!lamp}>
         {lamp && kind && (
           <>
-            <figure className="window"><div className="lamp-body"><ExamplePicture example={lamp} /><Stand /></div><figcaption>{lamp.title}</figcaption></figure>
+            <figure className={live ? 'window follows' : 'window'}><div className="lamp-body">
+              {live ? <LiveLamp key={lamp.slug} example={lamp} words={text} second={under} font={chosen} look={lookKey(mine.map(c => changes[c.title] ?? null))} changed={text !== lamp.words || (kind.asks.includes(SECOND) && under !== lamp.second) || chosen !== lamp.font || Object.keys(changes).length > 0} />
+                : <ExamplePicture example={lamp} />}
+              <Stand />
+            </div><figcaption>{lamp.title}</figcaption></figure>
             <div className="stack">
               <h2>{s.choicesTitle}</h2>
               <p className="pre">{s.choicesText}</p>
               <label>{s.yourWords}<input value={words} onChange={e => setWords(e.target.value)} maxLength={40} placeholder={lamp.words} dir="auto" autoComplete="off" /></label>
+              {kind.asks.includes(SECOND) && <label>{s.secondWords}<input value={second} onChange={e => setSecond(e.target.value)} maxLength={60} placeholder={lamp.second} dir="auto" autoComplete="off" /></label>}
               <fieldset className="lettering">
                 <legend>{s.fontTitle}</legend>
                 {offered.map(f => (
                   <label key={f} className="window">
                     <input type="radio" name="font" checked={f === chosen} onChange={() => setFont(f)} />
-                    <span className="sample" data-font={f} dir="auto">{words.trim() || lamp.words}</span>
+                    <span className="sample" data-font={f} dir="auto">{text}</span>
                     <span className="muted">{feel[f] ?? f}{f === lamp.font && ` · ${s.asShown}`}</span>
                   </label>
                 ))}
@@ -91,7 +103,7 @@ export function Chooser({ moments, start, startOccasion, first, kinds, choices, 
               ))}
               <h2>{s.orderTitle}</h2>
               <p className="pre">{s.orderText}</p>
-              <CopyText label={lamp.title} button={s.orderCopy} primary rows={kind.asks.length + 4} text={orderText(lamp.title, kind.asks, words, chosen === lamp.font ? null : chosen, Object.entries(changes))} />
+              <CopyText label={lamp.title} button={s.orderCopy} primary rows={kind.asks.length + 4} text={orderText(lamp.title, kind.asks, words, second, chosen === lamp.font ? null : chosen, Object.entries(changes))} />
             </div>
           </>
         )}

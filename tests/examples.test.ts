@@ -4,7 +4,7 @@ import { test } from 'node:test';
 import choices from '../studios/choices.json' with { type: 'json' };
 import examples from '../studios/examples.json' with { type: 'json' };
 import { readWishes } from '../src/features/orders/personalization.ts';
-import { fontsFor, mixed, orderText } from '../src/features/studios/choosing.ts';
+import { fontsFor, mixed, orderText, SECOND } from '../src/features/studios/choosing.ts';
 import { FEEL, FIRST_FONTS, MOMENTS, STUDIOS } from '../studios/index.ts';
 
 test('every example has a design page, settings and both pictures', () => {
@@ -55,8 +55,8 @@ test('every font has a feeling and can be shown to visitors', () => {
 
 test('the text for an order is understood by the design page', () => {
   for (const s of STUDIOS) {
-    const text = orderText('Paris', s.asks, ' Emma ', 'Poppins', [['Moon', 'Without a moon']]);
-    assert.deepEqual(readWishes(text), { style: 'Paris', [s.asks[0]!.toLowerCase()]: 'Emma', font: 'Poppins' }, s.slug);
+    const text = orderText('Paris', s.asks, ' Emma ', ' 12 June ', 'Poppins', [['Moon', 'Without a moon']]);
+    assert.deepEqual(readWishes(text), { style: 'Paris', [s.asks[0]!.toLowerCase()]: 'Emma', ...(s.asks.includes(SECOND) && { second: '12 June' }), font: 'Poppins' }, s.slug);
     for (const a of s.asks) assert.equal(Object.keys(readWishes(`${a}: ${a === 'Time' ? '21:30' : '12 June 2024'}`)).length, 1, a);
   }
 });

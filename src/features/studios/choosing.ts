@@ -10,8 +10,11 @@ export function mixed<T extends { studio: string }>(examples: T[], by: (e: T) =>
 export const fontsFor = (own: string, words: string, others: string[]) =>
   (/[\u0600-\u06ff]/.test(words) ? ['Amiri'] : [own, ...others.filter(f => f !== own)].slice(0, 5));
 
+// The order line for the smaller words under the first ones. Lamps without it in "asks" have one line.
+export const SECOND = 'Second line';
+
 // The text for the order. What readWishes (orders/personalization.ts) understands fills in the design page by itself.
-export function orderText(style: string, asks: string[], words: string, font: string | null, changes: [string, string][]): string {
+export function orderText(style: string, asks: string[], words: string, second: string, font: string | null, changes: [string, string][]): string {
   const [first, ...rest] = asks;
-  return [`Style: ${style}`, `${first}: ${words.trim()}`, ...rest.map(a => `${a}: `), ...(font ? [`Font: ${font}`] : []), ...changes.map(([k, v]) => `${k}: ${v}`)].join('\n');
+  return [`Style: ${style}`, `${first}: ${words.trim()}`, ...rest.map(a => `${a}: ${a === SECOND ? second.trim() : ''}`), ...(font ? [`Font: ${font}`] : []), ...changes.map(([k, v]) => `${k}: ${v}`)].join('\n');
 }

@@ -15,8 +15,8 @@ export const metadata: Metadata = { title: 'Examples' };
 
 // The words and the font on an example, whichever design page made it.
 function item({ state, ...e }: Example): Item {
-  const v = state as { name?: string; font?: string; values?: { ptitle?: string; pfont?: string } };
-  return { ...e, font: v.values?.pfont ?? v.font ?? '', words: v.values?.ptitle ?? v.name ?? e.title };
+  const v = state as { name?: string; font?: string; values?: { ptitle?: string; pline2?: string; pfont?: string } };
+  return { ...e, font: v.values?.pfont ?? v.font ?? '', words: v.values?.ptitle ?? v.name ?? e.title, second: v.values?.pline2 ?? '' };
 }
 const Charts = ({ choices }: { choices: Choice[] }) => (
   <div>
@@ -34,14 +34,14 @@ export default async function ExamplesPage({ searchParams }: PageProps<'/example
   // A link may name who it is for (?for=love) or the occasion (?for=wedding).
   const asked = (await searchParams).for;
   const start = moments.find(m => m.slug === asked || m.occasions.some(o => o.slug === asked)) ?? moments[0];
-  const { momentsTitle, occasionsTitle, notSure, examplesPick, examplesMore, pickButton, choicesTitle, choicesText, yourWords, fontTitle, asShown, orderTitle, orderText, orderCopy } = s;
+  const { momentsTitle, occasionsTitle, notSure, examplesPick, examplesMore, pickButton, choicesTitle, choicesText, yourWords, secondWords, fontTitle, asShown, orderTitle, orderText, orderCopy } = s;
   return (
     <section className="gallery">
       <header><h1>{s.examplesTitle}</h1><p className="pre">{s.examplesText}</p></header>
       {start && (
-        <Chooser moments={moments} start={start.slug} startOccasion={start.occasions.find(o => o.slug === asked)?.slug ?? ''} first={s.examplesFirst} fonts={FIRST_FONTS} feel={FEEL}
+        <Chooser live={s.livePreview} moments={moments} start={start.slug} startOccasion={start.occasions.find(o => o.slug === asked)?.slug ?? ''} first={s.examplesFirst} fonts={FIRST_FONTS} feel={FEEL}
           kinds={STUDIOS.map(({ slug, title, asks }) => ({ slug, title, asks }))} choices={CHOICES.filter(c => c.main).map(c => ({ title: c.title, for: c.for, labels: c.labels }))}
-          texts={{ momentsTitle, occasionsTitle, notSure, examplesPick, examplesMore, pickButton, choicesTitle, choicesText, yourWords, fontTitle, asShown, orderTitle, orderText, orderCopy }} />
+          texts={{ momentsTitle, occasionsTitle, notSure, examplesPick, examplesMore, pickButton, choicesTitle, choicesText, yourWords, secondWords, fontTitle, asShown, orderTitle, orderText, orderCopy }} />
       )}
       <details className="option-charts">
         <summary>{s.choicesMore}</summary>

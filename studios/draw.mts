@@ -21,6 +21,8 @@ export const python = (job: string, input: string) => new Promise<string>((resol
   child.on('error', reject).on('close', code => (code ? reject(new Error(errors.trim().split('\n').at(-1))) : resolve(out)));
   child.stdin.end(input);
 });
+// With "wide", streets are fetched for the largest shape, so that one answer serves every shape of map.
+export const streets = { wide: false };
 const server = createServer(async (request, response) => {
   const send = (status: number, type: string, body: string | Buffer) => response.writeHead(status, { 'Content-Type': type }).end(body);
   try {
@@ -29,6 +31,7 @@ const server = createServer(async (request, response) => {
     if (job) {
       let body = '';
       for await (const part of request) body += part;
+      if (job === 'streets' && streets.wide) { const asked = JSON.parse(body); if (asked.radius <= 12000) body = JSON.stringify({ ...asked, reach: 1.45 }); }
       const answer = await python(job, body), { problem } = JSON.parse(answer);
       return send(problem ? 422 : 200, TYPES['.json']!, problem ? JSON.stringify({ error: problem }) : answer);
     }
@@ -109,10 +112,10 @@ export async function drawn(tab: Tab, studio: string, states: unknown[]) {
 }
 
 // A few at a time: more would ask OpenStreetMap for too much at once. Returns how many failed.
-export async function each<T extends { slug: string }>(list: T[], work: (tab: Tab, one: T) => Promise<string>): Promise<number> {
+export async function each<T extends { slug: string }>(list: T[], work: (tab: Tab, one: T) => Promise<string>, together = 4): Promise<number> {
   const todo = [...list];
   let failed = 0;
-  await Promise.all(Array.from({ length: Math.min(4, todo.length) }, async () => {
+  await Promise.all(Array.from({ length: Math.min(together, todo.length) }, async () => {
     const tab = await newTab();
     for (let one; (one = todo.shift());) {
       try {

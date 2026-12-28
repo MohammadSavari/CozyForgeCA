@@ -536,5 +536,5 @@
   ready.catch(e => { $('chart').innerHTML = '<div id="loading"></div>'; $('loading').textContent = 'The design page could not be loaded. ' + e; });
   // the engraving is nearly white, tinted by the light, as in the customer's picture
   const setLight = color => { $('chart').style.color = 'color-mix(in srgb, ' + color + ' 55%, white)'; };
-  window.Studio = { ready, begin, setLight, getState, setState, useStyle, exportDesign };
+  window.Studio = { ready, begin, setLight, getState, setState, useStyle, exportDesign, scene: readState };      // scene: what the engine draws from, for studios/make-live.mts
 })();
