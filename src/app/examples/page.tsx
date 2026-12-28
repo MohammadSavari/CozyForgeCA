@@ -1,5 +1,4 @@
 import type { Metadata } from 'next';
-import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { isOwner } from '@/features/access/session';
 import { shop } from '@/features/settings/shop';
@@ -8,7 +7,6 @@ import { ChoicePicture, StudioIcon } from '@/features/studios/pictures';
 import { mixed } from '@/features/studios/choosing';
 import { shopExamples } from '@/features/studios/shop-examples';
 import { FEEL, FIRST_FONTS, MOMENTS, STUDIOS } from '@/features/studios/studios';
-import { PublicLinks } from '../public-links';
 import { Chooser, type Item } from './chooser';
 
 const GROUPS = [{ slug: '', title: 'For every lamp' }, ...STUDIOS];
@@ -36,7 +34,7 @@ export default async function ExamplesPage({ searchParams }: PageProps<'/example
   const asked = (await searchParams).for;
   const { momentsTitle, examplesPick, examplesMore, pickButton, choicesTitle, choicesText, yourWords, fontTitle, asShown, orderTitle, orderText, orderCopy } = s;
   return (
-    <section className="night gallery">
+    <section className="gallery">
       <header><h1>{s.examplesTitle}</h1><p className="pre">{s.examplesText}</p></header>
       {moments.length > 0 && (
         <Chooser moments={moments} start={(moments.find(m => m.slug === asked) ?? moments[0]!).slug} first={s.examplesFirst} fonts={FIRST_FONTS} feel={FEEL}
@@ -55,8 +53,6 @@ export default async function ExamplesPage({ searchParams }: PageProps<'/example
           );
         })}
       </details>
-      <PublicLinks here="examples" />
-      <p className="row"><Link className="button" href="/">{s.enterButton}</Link></p>
       <p className="muted">Map data © <a href="https://www.openstreetmap.org/copyright" rel="noopener">OpenStreetMap contributors</a> and Natural Earth. The pictures are drawings of the engraving, not photos.</p>
     </section>
   );

@@ -8,8 +8,8 @@ export function Stand({ color }: { color?: string }) {
     <svg className="stand" viewBox="0 0 300 26" aria-hidden="true">
       <defs><radialGradient id={id}>{[[0, 0.42], [1, 0]].map(([at, o]) => <stop key={at} offset={at} stopOpacity={o} {...(color ? { stopColor: color } : { className: 'lit-stop' })} />)}</radialGradient></defs>
       <ellipse className="stand-light" cx="150" cy="17" rx="178" ry="30" fill={`url(#${id})`} />
-      <path d="M34 3h232l12 19a3 3 0 0 1-3 4H25a3 3 0 0 1-3-4Z" fill="#2b2a28" />
-      <path d="M34 3h232l2.500 4h-237Z" fill="#454340" />
+      <path d="M34 3h232l12 19a3 3 0 0 1-3 4H25a3 3 0 0 1-3-4Z" fill="#0e1220" />
+      <path d="M34 3h232l2.500 4h-237Z" fill="#3b4363" />
       <g className="stand-light"><rect x="44" y="1.500" width="212" height="2.500" rx="1.250" {...lit} /></g>
     </svg>
   );

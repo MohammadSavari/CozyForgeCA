@@ -18,7 +18,7 @@
 .progress .past .dot { border-color: var(--ink); background: var(--ink); color: var(--surface); }
 .progress li.past::before, .progress [aria-current]::before { background: var(--ink) !important; }
 .progress [aria-current] { color: var(--ink); font-weight: 700; }
-.progress [aria-current]:not(.past) .dot { border-color: #ff4b3e; box-shadow: 0 0 0 4px rgb(255 75 62 / 0.22); }
+.progress [aria-current]:not(.past) .dot { border-color: var(--action); box-shadow: 0 0 0 4px color-mix(in srgb, var(--action) 25%, transparent); }
 
 /* What to check: the texts, and the size next to something everyone knows. */
 .facts { display: grid; gap: 1rem; }

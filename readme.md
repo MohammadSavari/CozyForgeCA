@@ -116,13 +116,28 @@ The connection only reads. Paid orders are added once per item, and a lamp type 
 
 The lamp on a stand with a switch for its light, the engraved texts, the size next to a bank card, and buttons to approve it or ask for a change. The stand is only a drawing. The light of every picture is a setting: the shop's, a lamp type's or an order's, or one chosen for a single design. The ideas above the comment box, the three steps on the sign-in page and all other texts are in **Settings**, which has a search box.
 
+## Colours and layout
+
+The start colours are in `src/features/settings/fields/look.ts`, and the owner can change them in **Settings**. Keep these rules when you change a page:
+
+| Rule | Why |
+|---|---|
+| Dark only where a lamp shines (`night` from edge to edge, `window` inside a light page) | A lamp needs the dark, but most people read dark text on a light page better |
+| Dusk blue behind the lamps, not black | Next to blue, warm white looks warmer. The colour of the light itself stays true to the lamp |
+| The amber of the main button for one thing only: what to do next (`button primary`) | One different thing is found at once. It works only while nothing else has that colour |
+| Blue for links and for what is chosen | "Chosen" and "press here" must not look the same |
+| Red for problems only | People read red as a warning |
+| The menu names the few pages that are open, and is not on the page with a customer's design | A shop is easier to use when it is built as visitors expect. For the design page, see [Connect Etsy](#connect-etsy) |
+
+A test checks that the start colours are easy to read (WCAG AA). Colours chosen in **Settings** are not checked.
+
 ## Moving parts of a design
 
 On the map and sky pages, **Shape and texts** has **Move up or down** for the picture and each text; they can also be dragged in the preview. The cloud night lamp has the same for the name and the moon, and its stars can be dragged, resized, added and deleted in the picture. Nothing can leave the acrylic, and saving warns when parts lie on top of each other.
 
 ## Example lamps
 
-`/examples` shows made-up lamps to everyone, with a link on the sign-in page. Its texts and the switch to hide it are in **Settings**, under the customer page. The same examples are beside each design page: click one to take its style. Under **Templates**, drag them into the order you like, or hide some; visitors see one of each group in turn. To add one, see [studios/README.md](studios/README.md#examples).
+`/examples` shows made-up lamps to everyone, with a link in the menu and on the sign-in page. Its texts and the switch to hide it are in **Settings**, under the customer page. The same examples are beside each design page: click one to take its style. Under **Templates**, drag them into the order you like, or hide some; visitors see one of each group in turn. To add one, see [studios/README.md](studios/README.md#examples).
 
 The page asks one easy question at a time. First who the lamp is for, then which of three lamps they like, the first marked **Our suggestion**. Then visitors type their own words and see them in five fonts, named by how they feel. Everything has an answer already, so they can skip it. At the end is a text to copy into the order. What they type stays in their browser. One button opens every option. The number of examples and all these texts are in **Settings**. See [Few choices first](studios/README.md#few-choices-first).
 

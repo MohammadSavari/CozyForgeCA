@@ -4,13 +4,15 @@
 
 /* A lamp on its stand. The light on the table goes out with the lamp. */
 .lamp-body { position: relative; display: block; width: fit-content; max-width: 100%; }
-.lamp-body img { position: relative; z-index: 1; display: block; width: auto; max-width: 100%; height: auto; }
+/* The light around the lamp. The dark of the picture is that of the page, so "lighten" lets the light through. */
+.lamp-body::before { content: ""; position: absolute; inset: -14% -22% -4%; background: radial-gradient(closest-side, color-mix(in srgb, var(--glow) 22%, transparent), transparent); transition: opacity 0.4s; pointer-events: none; }
+.lamp-body img { mix-blend-mode: lighten; position: relative; z-index: 1; display: block; width: auto; max-width: 100%; height: auto; }
 .stand { position: relative; display: block; overflow: visible; width: 100%; height: auto; margin-top: -1.5%; }
 .lamp { display: grid; justify-items: center; gap: 1.25rem; }
 .lamp img { max-height: 68vh; }
 .lamp img, .stand-light { transition: filter 0.4s, opacity 0.4s; }
 .lamp:has(.switch input:not(:checked)) img { filter: grayscale(1); opacity: 0.4; }
-.lamp:has(.switch input:not(:checked)) .stand-light { opacity: 0; }
+.lamp:has(.switch input:not(:checked)) .stand-light, .lamp:has(.switch input:not(:checked)) .lamp-body::before { opacity: 0; }
 .switch { display: inline-flex; align-items: center; gap: 0.625rem; min-height: 2.75rem; cursor: pointer; }
 .switch input { appearance: none; position: relative; width: 3.25rem; height: 1.875rem; margin: 0; border: 2px solid var(--control); border-radius: 1rem; background: transparent; cursor: pointer; }
 .switch input::before { content: ""; position: absolute; top: 0.25rem; left: 0.25rem; width: 1.125rem; height: 1.125rem; border-radius: 50%; background: var(--control); transition: transform 0.2s; }

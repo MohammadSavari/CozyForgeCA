@@ -5,6 +5,7 @@ import { connection } from 'next/server';
 import type { ReactNode } from 'react';
 import { shop, storedSettings } from '@/features/settings/shop';
 import { LaserMark } from '@/ui/laser';
+import { PublicLinks } from './public-links';
 import './globals.css';
 
 const heading = localFont({ src: '../../fonts/Philosopher-Regular.ttf', variable: '--heading', weight: '400', display: 'swap' });
@@ -30,6 +31,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
             {/* eslint-disable-next-line @next/next/no-img-element -- from this site, any size */}
             {logo ? <img src="/logo" alt={s?.shopName ?? ''} /> : <><LaserMark /> {s?.shopName ?? 'CozyForgeCA'}</>}
           </Link>
+          {s && <PublicLinks />}
         </header>
         <main id="content" tabIndex={-1}>{children}</main>
         {s?.footer && <footer><p>{s.footer}</p></footer>}

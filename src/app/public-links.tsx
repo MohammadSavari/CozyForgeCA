@@ -1,6 +1,6 @@
-import Link from 'next/link';
 import { isOpen, shop } from '@/features/settings/shop';
 import { STUDIOS } from '@/features/studios/studios';
+import { SiteMenu } from './site-menu';
 
 // The design pages that visitors may try.
 export async function openStudios() {
@@ -8,13 +8,13 @@ export async function openStudios() {
   return STUDIOS.filter((_, i) => open[i]);
 }
 
-// Ways to the pages that are switched on. Not for the page with a customer's design: that customer may come from Etsy.
-export async function PublicLinks({ here }: { here?: 'shop' | 'try' | 'examples' }) {
+// The menu of the site: the pages that are switched on.
+export async function PublicLinks() {
   const s = await shop();
   const links = [
-    here !== 'shop' && await isOpen('shop') && ['/shop', s.shopTitle],
-    here !== 'try' && (await openStudios()).length > 0 && ['/try', s.tryTitle],
-    here && here !== 'examples' && s.showExamples && ['/examples', s.examplesLink],
-  ].filter((l): l is string[] => Array.isArray(l));
-  return links.length > 0 && <nav className="row public-links" aria-label={s.shopName}>{links.map(([to, name]) => <Link key={to} className="button" href={to!}>{name}</Link>)}</nav>;
+    s.showExamples && ['/examples', s.navExamples],
+    await isOpen('shop') && ['/shop', s.navShop],
+    (await openStudios()).length > 0 && ['/try', s.tryTitle],
+  ].filter((l): l is [string, string] => Array.isArray(l));
+  return links.length > 0 && <SiteMenu links={[...links, ['/', s.navDesign]]} label={s.shopName} />;
 }

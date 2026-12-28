@@ -11,7 +11,6 @@ import { Stand } from '@/ui/lamp';
 import { LaserScene } from '@/ui/laser';
 import { enter } from './actions';
 import { EnterForm } from './enter-form';
-import { PublicLinks } from './public-links';
 
 // One lamp for each moment, so that the first choice is one that visitors can already make.
 async function teaser() {
@@ -33,6 +32,7 @@ export default async function EnterPage({ searchParams }: PageProps<'/'>) {
       <div className="stack">
         <h1>{s.enterTitle}</h1>
         <EnterForm action={enter} label={s.enterText} button={s.enterButton} />
+        {s.showExamples && <p>{s.enterNew} <Link href="/examples">{s.examplesLink}</Link></p>}
       </div>
     </section>
     <section className="how">
@@ -44,10 +44,8 @@ export default async function EnterPage({ searchParams }: PageProps<'/'>) {
         <h2>{s.examplesTitle}</h2>
         <div className="shelf">{shelf.map(({ moment, example }) => <Link key={moment.slug} href={`/examples?for=${moment.slug}`}><span className="lamp-body"><ExamplePicture example={example} /><Stand /></span><strong>{moment.title}</strong></Link>)}</div>
         <Link className="button" href="/examples">{s.examplesLink}</Link>
-        <PublicLinks />
       </section>
     )}
-    {shelf.length === 0 && <PublicLinks />}
     </>
   );
 }

@@ -24,7 +24,7 @@ export function LaserScene() {
       <ellipse className="scene-light" cx="160" cy="130" rx="158" ry="128" fill="url(#glow)" />
       <path d="M66 226V112a94 94 0 0 1 188 0v114Z" className="lit-fill lit-line" fillOpacity="0.060" strokeOpacity="0.550" strokeWidth="1.500" />
       <path className="scene-line lit-core" d={HEART} pathLength="1" fill="none" strokeWidth="5" strokeLinejoin="round" />
-      <rect x="44" y="224" width="232" height="28" rx="8" fill="#2b2a28" />
+      <rect x="44" y="224" width="232" height="28" rx="8" fill="#0e1220" />
       <rect className="scene-light lit-fill" x="62" y="224" width="196" height="3" rx="1.500" />
       <g className="scene-laser">
         <rect x="-1.500" y="-230" width="3" height="230" fill="url(#beam)" />

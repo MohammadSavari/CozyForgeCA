@@ -40,10 +40,9 @@ export function Chooser({ moments, start, first, kinds, choices, fonts, feel, te
         <ul>
           {examples.slice(0, all ? undefined : first).map((e, i) => (
             <li key={e.slug} className={e.slug === lamp?.slug ? 'chosen' : undefined}>
-              <figure><div className="lamp-body"><ExamplePicture example={e} /><Stand /></div></figure>
+              <figure className="window">{i === 0 && s.examplesPick && <span className="badge">{s.examplesPick}</span>}<div className="lamp-body"><ExamplePicture example={e} /><Stand /></div></figure>
               <div>
                 <h2>{e.title}</h2>
-                {i === 0 && s.examplesPick && <p><span className="badge">{s.examplesPick}</span></p>}
                 <p className="muted with-icon"><StudioIcon slug={e.studio} /> {kinds.find(k => k.slug === e.studio)?.title}</p>
                 <p className="muted">{e.text}</p>
               </div>
@@ -57,7 +56,7 @@ export function Chooser({ moments, start, first, kinds, choices, fonts, feel, te
       <section id="yours" className="yours" hidden={!lamp}>
         {lamp && kind && (
           <>
-            <figure><div className="lamp-body"><ExamplePicture example={lamp} /><Stand /></div><figcaption>{lamp.title}</figcaption></figure>
+            <figure className="window"><div className="lamp-body"><ExamplePicture example={lamp} /><Stand /></div><figcaption>{lamp.title}</figcaption></figure>
             <div className="stack">
               <h2>{s.choicesTitle}</h2>
               <p className="pre">{s.choicesText}</p>
@@ -65,7 +64,7 @@ export function Chooser({ moments, start, first, kinds, choices, fonts, feel, te
               <fieldset className="lettering">
                 <legend>{s.fontTitle}</legend>
                 {offered.map(f => (
-                  <label key={f}>
+                  <label key={f} className="window">
                     <input type="radio" name="font" checked={f === chosen} onChange={() => setFont(f)} />
                     <span className="sample" data-font={f} dir="auto">{words.trim() || lamp.words}</span>
                     <span className="muted">{feel[f] ?? f}{f === lamp.font && ` · ${s.asShown}`}</span>

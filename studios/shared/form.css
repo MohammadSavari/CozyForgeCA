@@ -1,27 +1,27 @@
 /* For simple design pages: a picture next to a form. */
 * { box-sizing: border-box; }
-body { margin: 0; padding: 1rem; background: #0d1017; color: #e6ebf5; font: 15px/1.45 system-ui, sans-serif; }
+body { margin: 0; padding: 1rem; background: #141a31; color: #f3efe6; font: 15px/1.45 system-ui, sans-serif; }
 main { display: grid; gap: 1rem; }
 #picture { position: relative; user-select: none; color: #fff5e6; }
 @media (min-width: 44rem) { main { grid-template-columns: minmax(0, 1.2fr) minmax(20rem, 1fr); align-items: start; } #picture { position: sticky; top: 1rem; } }
-#picture { min-height: 10rem; padding: 0.5rem; border-radius: 10px; background: #14110d; }
+#picture { min-height: 10rem; padding: 0.5rem; border-radius: 10px; background: #1c2340; }
 #picture.drawing::after { content: "Drawing…"; position: absolute; inset: 0; display: grid; place-items: center; color: #f6f0e4; font-size: 1.25rem; }
 #picture.drawing svg { opacity: 0.25; }
 #picture svg { display: block; width: 100%; height: auto; max-height: calc(100vh - 3rem); }
 form { display: grid; gap: 0.75rem; }
-label { display: grid; gap: 0.25rem; color: #93a0ba; font-size: 13px; }
+label { display: grid; gap: 0.25rem; color: #b4bbd3; font-size: 14px; }
 label.tick { display: flex; align-items: center; gap: 0.5rem; min-height: 34px; color: inherit; font-size: 14px; }
 .two { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; }
-input:not([type=checkbox]), select, button { width: 100%; min-height: 44px; padding: 0.5rem 0.75rem; border: 1px solid #2a3347; border-radius: 9px; background: #1d2433; color: inherit; font: inherit; }
-input[type=checkbox] { width: 18px; height: 18px; accent-color: #7aa7ff; }
+input:not([type=checkbox]), select, button { width: 100%; min-height: 44px; padding: 0.5rem 0.75rem; border: 1px solid #3b4468; border-radius: 9px; background: #28304f; color: inherit; font: inherit; }
+input[type=checkbox] { width: 18px; height: 18px; accent-color: #a9b8ff; }
 button { cursor: pointer; }
-#said { color: #f0b45a; min-height: 1.5rem; }
-fieldset { display: grid; gap: 0.75rem; margin: 0; padding: 0.75rem; border: 1px solid #2a3347; border-radius: 10px; }
-fieldset p { margin: 0; color: #93a0ba; font-size: 13px; }
+#said { color: #ffbe5c; min-height: 1.5rem; }
+fieldset { display: grid; gap: 0.75rem; margin: 0; padding: 0.75rem; border: 1px solid #3b4468; border-radius: 10px; }
+fieldset p { margin: 0; color: #b4bbd3; font-size: 14px; }
 .two { align-items: end; }
 .four { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.5rem; }
 [hidden], .visitor .workshop { display: none !important; }
 button:disabled { opacity: 0.45; cursor: default; }
-button.on { border-color: #7aa7ff; }
+button.on { border-color: #a9b8ff; }
 .handle { fill: transparent; cursor: grab; touch-action: none; outline: none; }
-.handle:hover, .handle:focus-visible, .handle.on { stroke: #7aa7ff; stroke-width: 0.5; }
+.handle:hover, .handle:focus-visible, .handle.on { stroke: #a9b8ff; stroke-width: 0.5; }
