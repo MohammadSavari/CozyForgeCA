@@ -26,13 +26,19 @@ The server converts text and lines to shapes and refuses a file that breaks a ru
 
 [examples.json](examples.json) lists the examples shown beside the design page and in the public gallery. Each has a `slug`, the `studio` it belongs to, a `title`, a `text` and the `state` that `getState()` returns. Its picture is `examples/<slug>.webp`, made with the light `#ffcf94` on `#14110d`; the site shows it in the shop's own light.
 
-Use only made-up names. Never use a customer's design.
+Use only made-up names. Never use a customer's design. Every `title` must be different, because customers order by it (`Style: Paris`).
 
 ## Pictures of the choices
 
-[choices.json](choices.json) lists the pictures under **What you can choose** on `/examples`: every option of one setting, side by side. Each has the `example` it starts from, `base` settings for all its cells, and a label and settings for each cell. With `field`, a test checks that no option of that field is missing.
+[choices.json](choices.json) lists the pictures of the choices on `/examples`: every option of one setting, side by side. Each has the `example` it starts from, `base` settings for all its cells, and a label and settings for each cell. With `field`, a test checks that no option of that field is missing.
 
 After changing a font, an option or this list, run `npm run choices`, or `npm run choices -- fonts` for one picture. It draws them with the design pages themselves and needs Chrome on this computer.
+
+### Few choices first
+
+Too many choices make people put off a decision, or doubt it afterwards, above all when the options are hard to compare and they do not know yet what they want. So customers start from a finished lamp, and only the pictures with `"main": true` are open on the page. All others are behind one button, for people who do know what they want.
+
+A test keeps it that way: at most three main pictures for each kind of lamp, with at most five options in each. To offer something new there, take something else away.
 
 ## Without the simple form
 

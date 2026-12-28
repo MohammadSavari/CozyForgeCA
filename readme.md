@@ -124,7 +124,9 @@ On the map and sky pages, **Shape and texts** has **Move up or down** for the pi
 
 `/examples` shows made-up lamps to everyone, with a link on the sign-in page. Its texts and the switch to hide it are in **Settings**, under the customer page. The same examples are beside each design page: click one to take its style. Under **Templates**, drag them into the order you like, or hide some; the first of each group stands for its lamp type. To add one, see [studios/README.md](studios/README.md#examples).
 
-Below the lamps, **What you can choose** shows every font, map shape, pin, sky layer and so on, one picture for each setting. See [studios/README.md](studios/README.md#pictures-of-the-choices).
+The page offers few choices on purpose. Each kind of lamp shows three examples, the first marked **Our suggestion**; the others are behind **More examples**. Below them are a few optional changes, such as the font, and one button opens every option. The number of examples and all these texts are in **Settings**. See [Few choices first](studios/README.md#few-choices-first).
+
+A customer can order by the name of an example. A line such as `Style: Paris` in the order makes a new design start from that example, with the customer's own place and words.
 
 ## Add a design page
 

@@ -130,7 +130,7 @@ async function drawings(tab: Tab, chart: Chart): Promise<string[]> {
 
 async function picture(tab: Tab, chart: Chart) {
   const words = !chart.example;
-  const cells = words ? chart.cells.map(c => c.label) : await drawings(tab, chart);
+  const cells = words ? chart.cells.map(c => String(c.values.font)) : await drawings(tab, chart);
   await tab.go('/sheet');
   const height = await tab.run(async ({ chart, cells, words, light }) => {
     const style = document.createElement('style');

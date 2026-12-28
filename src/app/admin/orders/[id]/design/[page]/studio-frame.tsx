@@ -34,6 +34,14 @@ export function StudioFrame({ orderId, slug, page, options, wishes, asked, chang
   const [warning, setWarning] = useState('');
   const studio = () => (frame.current?.contentWindow as (Window & { Studio?: StudioPage }) | null)?.Studio;
 
+  const start = (example: Example) => {
+    const s = studio()!;
+    const had = s.getState();
+    if (before === null) setBefore(had);
+    const said = s.useStyle(example.state, wishes);
+    setNote(said || (JSON.stringify(s.getState()) === JSON.stringify(had) ? 'Your design already has this style.' : `Now in the style of “${example.title}”.`));
+  };
+
   const begun = useRef<StudioPage>(null);
   const load = async () => {
     try {
@@ -43,7 +51,11 @@ export function StudioFrame({ orderId, slug, page, options, wishes, asked, chang
       begun.current = s;
       await s.ready;
       if (saved) s.setState(saved.page);
-      else await s.begin(options, wishes);
+      else {
+        await s.begin(options, wishes);
+        const wanted = examples.find(e => e.title.toLowerCase() === wishes.style?.toLowerCase());
+        if (wanted) start(wanted);
+      }
       setReady(true);
     } catch (error) {
       setProblem(error instanceof Error ? error.message : 'The design page did not load.');
@@ -60,14 +72,6 @@ export function StudioFrame({ orderId, slug, page, options, wishes, asked, chang
   useEffect(() => {
     if (ready) studio()?.setLight?.(color);
   }, [ready, color]);
-
-  const start = (example: Example) => {
-    const s = studio()!;
-    const had = s.getState();
-    if (before === null) setBefore(had);
-    const said = s.useStyle(example.state, wishes);
-    setNote(said || (JSON.stringify(s.getState()) === JSON.stringify(had) ? 'Your design already has this style.' : `Now in the style of “${example.title}”.`));
-  };
 
   const save = async () => {
     setBusy(true);

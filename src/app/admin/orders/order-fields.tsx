@@ -17,7 +17,7 @@ export function OrderFields({ products, order }: { products: Product[]; order?: 
         </div>
         <label className="tick"><input type="radio" name="product" value="" defaultChecked={!order?.productId} /> <span>Choose later</span></label>
       </div>
-      <IdeaBox name="personalization" label="Personalization" maxLength={8000} value={order?.personalization} rows={5} ideas={['Name', 'Message', 'Second line', 'Place', 'Date', 'Time', 'Font']}
+      <IdeaBox name="personalization" label="Personalization" maxLength={8000} value={order?.personalization} rows={5} ideas={['Style', 'Name', 'Message', 'Second line', 'Place', 'Date', 'Time', 'Font']}
         hint="Paste it from Etsy. Lines such as “Name: Emma” or “Place: Ottawa” fill in the design page. Tap to add one." />
       <label>Item or order number<input name="item" maxLength={300} defaultValue={order?.item} autoComplete="off" /></label>
       <label>Private note<textarea name="note" maxLength={8000} defaultValue={order?.note} /></label>

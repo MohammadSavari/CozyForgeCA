@@ -11,11 +11,10 @@ import { LaserScene } from '@/ui/laser';
 import { enter } from './actions';
 import { EnterForm } from './enter-form';
 
-// The first template of each design page, then the second ones, until there are four.
+// One lamp of each kind, so that the first choice is only between kinds.
 async function teaser() {
   const all = await shopExamples();
-  const groups = STUDIOS.map(s => all.filter(e => e.studio === s.slug));
-  return [0, 1, 2, 3].flatMap(i => groups.flatMap(g => g.slice(i, i + 1))).slice(0, 4);
+  return STUDIOS.flatMap(kind => all.filter(e => e.studio === kind.slug).slice(0, 1).map(example => ({ kind, example }))).slice(0, 4);
 }
 
 export default async function EnterPage({ searchParams }: PageProps<'/'>) {
@@ -41,7 +40,7 @@ export default async function EnterPage({ searchParams }: PageProps<'/'>) {
     {shelf.length > 0 && (
       <section className="night teaser">
         <h2>{s.examplesTitle}</h2>
-        <div className="shelf">{shelf.map(e => <Link key={e.slug} href="/examples" className="lamp-body"><ExamplePicture example={e} /><Stand /></Link>)}</div>
+        <div className="shelf">{shelf.map(({ kind, example }) => <Link key={kind.slug} href={`/examples#${kind.slug}`}><span className="lamp-body"><ExamplePicture example={example} /><Stand /></span><strong>{kind.title}</strong></Link>)}</div>
         <Link className="button" href="/examples">{s.examplesLink}</Link>
       </section>
     )}

@@ -28,3 +28,13 @@ test('every picture of choices is there and shows all options', () => {
     assert.deepEqual(c.cells.map(cell => Object.values(cell.values)[0]).sort(), values.filter(v => v !== 'auto').sort(), `${c.slug}: run npm run choices`);
   }
 });
+
+test('few choices are offered first: at most three for a lamp, with at most five options', () => {
+  const main = choices.filter(c => 'main' in c && c.main);
+  for (const c of main) assert.ok(c.cells.length <= 5, c.slug);
+  for (const s of STUDIOS) assert.ok(main.filter(c => !c.studio || c.studio === s.slug).length <= 3, s.slug);
+});
+
+test('titles of examples are different, because customers order by title', () => {
+  assert.equal(new Set(examples.map(e => e.title.toLowerCase())).size, examples.length);
+});

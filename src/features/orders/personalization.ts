@@ -1,7 +1,7 @@
 // Finds "Label: value" lines in what the customer wrote, to fill in a design page.
 // Only a help: the owner always sees the original text next to the design.
 
-export interface Wishes { name?: string; place?: string; date?: string; time?: string; message?: string; second?: string; font?: string }
+export interface Wishes { name?: string; place?: string; date?: string; time?: string; message?: string; second?: string; font?: string; style?: string }
 
 const LABELS: [keyof Wishes, RegExp][] = [
   ['second', /^(second (line|text|message)|line 2|subtitle)$/],
@@ -11,6 +11,7 @@ const LABELS: [keyof Wishes, RegExp][] = [
   ['date', /^((special |wedding |event )?date|day|when)$/],
   ['time', /^(time|hour)$/],
   ['font', /^font( style)?$/],
+  ['style', /^((lamp )?style|example|template)$/], // the title of an example lamp
 ];
 
 export function readWishes(text: string): Wishes {
