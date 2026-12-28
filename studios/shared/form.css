@@ -25,3 +25,14 @@ button:disabled { opacity: 0.45; cursor: default; }
 button.on { border-color: #a9b8ff; }
 .handle { fill: transparent; cursor: grab; touch-action: none; outline: none; }
 .handle:hover, .handle:focus-visible, .handle.on { stroke: #a9b8ff; stroke-width: 0.5; }
+/* Sections that open and close, as on the map page. */
+details { padding: 0 0.875rem; border: 1px solid #3b4468; border-radius: 14px; background: #1c2340; }
+details[open] { padding-bottom: 0.875rem; }
+details > :not(summary) { margin-top: 0.75rem; }
+details > summary { display: flex; justify-content: space-between; align-items: center; min-height: 44px; margin: 0; font-weight: 600; list-style: none; cursor: pointer; }
+details > summary::-webkit-details-marker { display: none; }
+details > summary::after { content: "+"; color: #b4bbd3; font-size: 18px; }
+details[open] > summary::after { content: "–"; }
+details p { margin-bottom: 0; color: #b4bbd3; font-size: 14px; }
+summary:focus-visible { outline: 2px solid #a9b8ff; outline-offset: 2px; }
+input:disabled { opacity: 0.45; }

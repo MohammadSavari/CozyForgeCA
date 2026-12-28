@@ -145,7 +145,7 @@ A customer can order by the name of an example. A line such as `Style: Paris` in
 
 ## Let visitors try the designs
 
-Under **Website**, each design page has a switch, and all of them are off at first. Switched on, visitors find it at `/try`: the same page as yours, without the settings for the workshop. Their design stays in their browser until they order it. Visitors have a limit for each hour, and their drawings wait in a queue, so they cannot keep the server busy.
+Under **Website**, each design page has a switch, and all of them are off at first. Switched on, visitors find it at `/try`: the same page as yours, without the settings for the workshop. Switched off, visitors get "Page not found". You can still open it while you are signed in; a line at the top says who can see it. Their design stays in their browser until they order it. Visitors have a limit for each hour, and their drawings wait in a queue, so they cannot keep the server busy.
 
 ## Shop page
 

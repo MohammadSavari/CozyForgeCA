@@ -11,15 +11,22 @@
   <div id="picture"></div>
   <form id="form">
     <p id="said" role="status"></p>
-    <label>Name<input name="name" maxlength="40" value="Emma" required></label>
-    <label>Font<select name="font" data-fonts="Pacifico"></select></label>
-    <div class="two">
-      <label class="workshop">Cloud width (mm)<input name="width" type="number" min="60" max="400" value="150"></label>
-      <label>Largest name width (% of the cloud)<input name="nameWidth" type="number" min="20" max="75" value="50"></label>
-      <label>Largest name height (% of the cloud)<input name="nameHeight" type="number" min="10" max="50" value="30"></label>
-    </div>
-    <fieldset>
-      <legend>Stars</legend>
+    <details open>
+      <summary>Name</summary>
+      <label>Name<input name="name" maxlength="40" value="Emma" required></label>
+      <label>Font<select name="font" data-fonts="Pacifico"></select></label>
+      <div class="two">
+        <label>Largest width (% of the cloud)<input name="nameWidth" type="number" min="20" max="75" value="50"></label>
+        <label>Largest height (% of the cloud)<input name="nameHeight" type="number" min="10" max="50" value="30"></label>
+        <label>Move up (mm, minus = down)<input name="nameUp" type="number" min="-60" max="60" step="0.5" value="0"></label>
+      </div>
+    </details>
+    <details open>
+      <summary>Moon and stars</summary>
+      <div class="two">
+        <label class="tick"><input name="moon" type="checkbox" checked> Moon</label>
+        <label>Move the moon up (mm, minus = down)<input name="moonUp" type="number" min="-60" max="60" step="0.5" value="0"></label>
+      </div>
       <p>Drag a star in the picture to move it. Click one to change its size or delete it. Double-click an empty place to add one.</p>
       <div class="four">
         <label>Large<input name="stars" type="number" min="0" max="20" value="4"></label>
@@ -37,18 +44,18 @@
         <label>Arrangement number<input name="seed" type="number" min="0" max="99999" value="3"></label>
       </div>
       <input name="sky" type="hidden" value="">
-    </fieldset>
-    <div class="two">
-      <label>Move the name up (mm, minus = down)<input name="nameUp" type="number" min="-60" max="60" step="0.5" value="0"></label>
-      <label>Move the moon up (mm, minus = down)<input name="moonUp" type="number" min="-60" max="60" step="0.5" value="0"></label>
-    </div>
-    <label class="tick"><input name="moon" type="checkbox" checked> Moon</label>
-    <label class="tick workshop"><input name="tab" type="checkbox" checked> Tab for the LED stand</label>
-    <div class="two workshop">
-      <label>Tab width (mm)<input name="tabw" type="number" min="10" max="300" step="0.5" value="70"></label>
-      <label>Tab depth (mm)<input name="tabh" type="number" min="3" max="60" step="0.5" value="16"></label>
-    </div>
-    <label class="tick workshop"><input name="mirror" type="checkbox"> Mirror, to engrave the back</label>
+    </details>
+    <details class="workshop" open>
+      <summary>Size and tab for the stand</summary>
+      <label>Cloud width (mm)<input name="width" type="number" min="60" max="400" value="150"></label>
+      <label class="tick"><input name="tab" type="checkbox" checked> Add the tab for the LED stand</label>
+      <div class="two">
+        <label>Tab width (mm)<input name="tabw" type="number" min="10" max="300" step="0.5" value="70"></label>
+        <label>Tab depth (mm)<input name="tabh" type="number" min="3" max="60" step="0.5" value="16"></label>
+      </div>
+      <p id="cutInfo" role="status"></p>
+      <label class="tick"><input name="mirror" type="checkbox"> Mirror horizontally (for engraving the back face)</label>
+    </details>
   </form>
 </main>
 <script src="../shared/form.js"></script>

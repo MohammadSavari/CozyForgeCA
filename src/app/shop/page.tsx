@@ -5,6 +5,7 @@ import { db } from '@/core/db';
 import { isOwner } from '@/features/access/session';
 import { priceText, readListings } from '@/features/listings/listings';
 import { isOpen, shop } from '@/features/settings/shop';
+import { OwnerNote } from '../owner-note';
 import { listingPictures } from './listing-picture';
 
 export const metadata: Metadata = { title: 'Shop' };
@@ -17,6 +18,7 @@ export default async function ShopPage() {
   const cards = await Promise.all(listings.map(async l => ({ l, picture: (await listingPictures(l))[0] })));
   return (
     <section className="gallery">
+      <OwnerNote open={await isOpen('shop')} />
       <header><h1>{s.shopTitle}</h1><p className="pre">{s.shopText}</p></header>
       {cards.length === 0 && <p>Nothing here yet. Please come back later.</p>}
       <ul className="listings">

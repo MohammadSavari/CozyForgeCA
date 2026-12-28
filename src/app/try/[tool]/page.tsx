@@ -8,6 +8,7 @@ import { readProducts } from '@/features/products/products';
 import { isOpen, shop } from '@/features/settings/shop';
 import { shopExamples } from '@/features/studios/shop-examples';
 import { STUDIOS } from '@/features/studios/studios';
+import { OwnerNote } from '../../owner-note';
 import { TryFrame } from './try-frame';
 
 export const metadata: Metadata = { title: 'Design your own' };
@@ -25,6 +26,7 @@ export default async function TryToolPage({ params }: PageProps<'/try/[tool]'>) 
   return (
     <div className="stack wide">
       <div className="row between"><h1>{s.tryTitle}: {studio.title}</h1><Link className="button" href="/try">Back</Link></div>
+      <OwnerNote open={await isOpen(tool)} />
       <TryFrame slug={tool} page={studio.page} options={product?.options ?? {}} examples={(await shopExamples()).filter(e => e.studio === tool).slice(0, 6)} glow={s.glow}
         order={listing ? `/shop/${listing.id}` : null} texts={{ text: s.tryText, order: s.tryOrder, privacy: tool === 'name-lamp' ? '' : s.tryPrivacy }} />
     </div>

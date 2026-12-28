@@ -37,8 +37,15 @@
   .scene-line { stroke-dasharray: 1; animation: engrave 3.6s 0.4s linear both; }
   .scene-laser { offset-path: path("M160 178C112 146 96 122 96 98C96 78 110 66 127 66C141 66 153 74 160 88C167 74 179 66 193 66C210 66 224 78 224 98C224 122 208 146 160 178Z"); offset-rotate: 0deg; animation: follow 3.6s 0.4s linear both; }
   .scene-light { animation: light 1.2s 4s ease-out both; }
+  /* On the welcome page it starts again: engrave, stay lit for a while, fade, repeat. */
+  .welcome .scene-line { animation: engrave-again 10s linear infinite; }
+  .welcome .scene-laser { animation: follow-again 10s linear infinite; }
+  .welcome .scene-light { animation: light-again 10s linear infinite; }
   html { scroll-behavior: smooth; }
 }
 @keyframes engrave { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
 @keyframes follow { 0% { offset-distance: 0%; opacity: 1; } 97% { opacity: 1; } 100% { offset-distance: 100%; opacity: 0; } }
 @keyframes light { from { opacity: 0.12; } to { opacity: 1; } }
+@keyframes engrave-again { 0%, 4% { stroke-dashoffset: 1; opacity: 1; } 40%, 92% { stroke-dashoffset: 0; opacity: 1; } 100% { stroke-dashoffset: 0; opacity: 0; } }
+@keyframes follow-again { 0%, 3% { offset-distance: 0%; opacity: 0; } 4% { offset-distance: 0%; opacity: 1; } 39% { opacity: 1; } 40%, 100% { offset-distance: 100%; opacity: 0; } }
+@keyframes light-again { 0%, 40% { opacity: 0.12; } 52%, 92% { opacity: 1; } 100% { opacity: 0.12; } }

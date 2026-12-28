@@ -1,16 +1,18 @@
 // The cloud is designed 150 units wide. A star is [kind, x, y, radius, turn] in those units.
 const COUNTS = ['stars', 'mid', 'small', 'dots'], KINDS = ['large star', 'middle star', 'small star', 'dot'], RADIUS = [4, 2.6, 1.7, 0.85];
 const EDGE = 2, BOTTOM = 90, MARGIN = 5; // how close to the cut a star may come; where the cloud ends above the tab; mm around the drawing
+const TAB = 0.85; // the widest tab, as a part of the cloud; the same as for a round map
+const tabWidth = v => Math.min(Number(v.tabw), Math.floor(v.width * TAB * 2) / 2);
 const el = id => document.getElementById(id);
 let stars = [], chosen = -1, svg = null, handles = [], undo = [], dragging = false;
 
 const page = simplePage({
-  own: ['name', 'width', 'tabw', 'tabh', 'mirror'],
+  own: ['name', 'width', 'tab', 'tabw', 'tabh', 'mirror'],
   wishes: w => (w.name || w.message ? { name: (w.name || w.message).slice(0, 40), ...(w.font && { font: w.font }) } : {}),
   // Designs of before the four numbers had one, and the others followed from it.
   upgrade: v => (v.stars === undefined || v.mid !== undefined ? v : { ...v, mid: Math.floor(v.stars * 2.2), small: Math.floor(v.stars * 3.2), dots: Math.floor(v.stars * 3.5) }),
   async draw(v) {
-    const body = { ...v, ...Object.fromEntries(COUNTS.map(k => [k, v[k] || 0])), nameWidth: v.nameWidth / 100, nameHeight: v.nameHeight / 100 };
+    const body = { ...v, tabw: tabWidth(v), ...Object.fromEntries(COUNTS.map(k => [k, v[k] || 0])), nameWidth: v.nameWidth / 100, nameHeight: v.nameHeight / 100 };
     const response = await fetch('/api/studio/lamp', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
     const answer = await response.json();
     if (!response.ok) throw new Error(answer.error);
@@ -23,6 +25,7 @@ const page = simplePage({
   },
   shown(picture, design) {
     svg = picture;
+    showCut(design);
     stars = design.stars;
     if (design.byHand) page.set({ sky: JSON.stringify(stars) }); // the numbers may have added or removed some
     // The stars are the last shapes of their layer. Each gets a larger, invisible circle to take hold of.
@@ -50,6 +53,13 @@ const page = simplePage({
     if (focused) handles[chosen]?.h.focus();
   },
 });
+function showCut({ widthMm, heightMm }) {
+  const v = page.values(), wide = tabWidth(v);
+  for (const name of ['tabw', 'tabh']) document.querySelector(`[name=${name}]`).disabled = !v.tab;
+  el('cutInfo').textContent = `Cut size ${widthMm.toFixed(0)} × ${heightMm.toFixed(0)} mm.` + (v.tab
+    ? ` The tab is ${wide} mm wide${wide < Number(v.tabw) ? ' (reduced: the cloud is too small for more)' : ''} and ${v.tabh} mm deep; check it against the slot of your stand.`
+    : ' Without a tab, the lamp does not fit into a stand with a slot.');
+}
 let refocus = false; // after a move with the keyboard, the new picture keeps the star in focus
 
 const ready = () => svg && !el('picture').classList.contains('drawing');

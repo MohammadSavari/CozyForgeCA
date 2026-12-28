@@ -24,7 +24,7 @@ export default async function WebsitePage() {
   return (
     <>
       <h1>Website</h1>
-      <p>Choose what visitors may use. Everything here is off until you switch it on. You can always open the pages yourself, to look first.</p>
+      <p>Choose what visitors may use. Everything here is off until you switch it on. While you are signed in, you can open the pages even when they are off; visitors then get “Page not found”.</p>
       <ActionForm action={saveOpen}>
         <section className="card">
           <h2>Let visitors try the designs</h2>

@@ -28,7 +28,7 @@ label.tick input { flex: none; width: 1.25rem; height: 1.25rem; margin: 0.125rem
 input:not([type=checkbox], [type=radio], [type=color]), select, textarea { width: 100%; min-height: 2.75rem; padding: 0.5rem 0.75rem; border: 1px solid var(--control); border-radius: 0.5rem; background: var(--surface); color: var(--ink); font: inherit; font-weight: 400; }
 input[type=color] { width: 4rem; height: 2.75rem; padding: 0.125rem; border: 1px solid var(--control); border-radius: 0.5rem; background: none; }
 textarea { min-height: 6rem; resize: vertical; }
-.code-field { max-width: 18rem; font-family: ui-monospace, Consolas, monospace !important; font-size: 1.25rem !important; letter-spacing: 0.08em; text-transform: uppercase; }
+.code-field { font-family: ui-monospace, Consolas, monospace !important; font-size: 1.25rem !important; letter-spacing: 0.08em; text-transform: uppercase; }
 .two { display: grid; grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr)); gap: 0.75rem; }
 summary:has(> svg) { display: flex; align-items: center; gap: 0.75rem; }
 summary > svg { flex: none; color: var(--accent); }
