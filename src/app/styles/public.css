@@ -50,6 +50,7 @@
 .moments:not(.small) legend { font: 400 1.5rem/1.3 var(--heading), Georgia, serif; }
 .chip { background: var(--surface); position: relative; display: inline-flex; align-items: center; min-height: 2.75rem; padding: 0.5rem 1.125rem; border: 1px solid var(--control); border-radius: 2rem; cursor: pointer; }
 .small .chip { font-weight: 400; }
+.cue { flex-basis: 100%; min-height: 1.5em; }
 .chip input, .lettering input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
 .chip:hover { border-color: var(--accent); }
 .lettering label:hover { border-color: var(--on-stage); }

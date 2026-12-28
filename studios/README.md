@@ -30,9 +30,13 @@ The server converts text and lines to shapes and refuses a file that breaks a ru
 
 ## Examples
 
-[examples.json](examples.json) lists the examples shown beside the design page and in the public gallery. Each has a `slug`, the `studio` it belongs to, a `moment` (who it is for), a `title`, a `text` and the `state` that `getState()` returns. Its picture is `examples/<slug>.webp`, made with the light `#ffcf94` on `#14110d`; the site shows it in the shop's own light.
+[examples.json](examples.json) lists the examples shown beside the design page and in the public gallery. Each has a `slug`, the `studio` it belongs to, an `occasion` (see `MOMENTS` in [index.ts](index.ts)), a `title`, a `text` and the `state` that `getState()` returns. Its picture is `examples/<slug>.webp`, made by `npm run examples` with the light `#ffcf94` on `#14110d`; the site shows it in the shop's own light.
 
-Use only made-up names. Never use a customer's design. Every `title` must be different, because customers order by it (`Style: Paris`).
+To add one, copy a line, give it a new `slug` and `title`, change the `state` and run `npm run examples`. It draws every example without a picture, with the same check as for an order; `npm run examples -- paris` draws one again.
+
+The shop is in Canada, so Canadian places come first in the file: a test checks the first three lamps of every occasion. Show the whole country, from coast to coast to coast, in English and French. Lamps from elsewhere come after them, because many people here also have a home abroad. Do not use Indigenous art, symbols or words as decoration.
+
+Use only made-up names and public places, never somebody's home. Never use a customer's design. Every `title` must be different, because customers order by it (`Style: Paris`).
 
 ## Pictures of the choices
 
@@ -46,14 +50,34 @@ Too many choices make people put off a decision, or doubt it afterwards, above a
 
 | Rule | Why | Where |
 |---|---|---|
-| Ask who it is for, not which product | Visitors know that already | `MOMENTS` in [index.ts](index.ts), `moment` of each example |
+| Ask who it is for, then the occasion, not which product | Visitors know both already. Many occasions in small groups are easier than one long list | `MOMENTS` in [index.ts](index.ts), `occasion` of each example |
+| "Not sure yet" is an answer, and the first one | Nobody has to decide to see lamps. It shows one of each occasion | `chooser.tsx` |
+| Show three lamps, and three more at each click | There can be many examples without a wall of them | `chooser.tsx`, **Examples shown at once** in the settings |
 | Start from a finished lamp, with one suggestion | Adjusting is easier than composing | `examples.json` |
 | Show their own words at once | It becomes their lamp | `src/app/examples/chooser.tsx` |
 | Name fonts by feeling | "Romantic" says more than "Great Vibes" | `FEEL`, `FIRST_FONTS` in [index.ts](index.ts) |
 | Every question has an answer already | Doing nothing is always safe | `chooser.tsx` |
 | End clearly, with a text to copy | A finished choice is not doubted | `asks` in [index.ts](index.ts) |
 
-Only the settings with `"main": true` in `choices.json` are asked (`"for"` says for which lamps); all others are behind one button. A test allows five moments, five fonts and, for each lamp, two more questions with five options. To add something there, take something else away.
+Only the settings with `"main": true` in `choices.json` are asked (`"for"` says for which lamps); all others are behind one button. A test allows five answers to who it is for, five occasions for each, with at least three examples, five fonts and, for each lamp, two more questions with five options. To add something there, take something else away.
+
+### What makes a lamp personal
+
+People do not buy a map, but a memory or a bond. Each example follows at least one of these ideas:
+
+| Idea | On the lamp |
+|---|---|
+| **Memories hang on a place and a moment** | The exact spot and minute, not a general symbol: `becamemom`, `bridge` |
+| **A question brings back a memory** | The `cue` under each occasion, for who does not know what to write |
+| **A small detail says more than a big word** | "You held on until I could ride", not "Best dad" |
+| **A gift speaks about the bond** | Words between two people: "you", "we", "still us" |
+| **Names and roles are part of who we are** | What the family really says: `nonna`, `maman`; or a new role: `doctor` |
+| **Rites of passage** | Wedding, birth, graduation and moving away have a before and an after: `nextchapter`, `goodluck` |
+| **People can belong to two places** | Both homes on one lamp, and words in their own language: `twoplaces`, `havana` |
+| **A bond goes on after a loss** | Calm letters, present tense, no date of death, no cheerful shapes: `stillshining` |
+| **One thing to look at first** | One pin, one message, then small text |
+
+Show many kinds of families, names and languages, and do not guess who loves whom. These are design ideas, not measured results: only your own orders show what works.
 
 Keep it honest: no invented popularity, no countdowns and no "only 2 left". "Our suggestion" is an opinion, and that is what it says.
 

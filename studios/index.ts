@@ -32,12 +32,43 @@ export const STUDIOS: Studio[] = [
   },
 ];
 
-// Who or what a lamp is for. Visitors know this before they know which kind of lamp they want. Each example has one.
-export const MOMENTS = [
-  { slug: 'love', title: 'Someone I love' },
-  { slug: 'child', title: 'A child' },
-  { slug: 'home', title: 'A home or a city' },
-  { slug: 'apart', title: 'Someone far away' },
+// Who a lamp is for, then the moment. Visitors know both before they know which kind of lamp they want. Each example has one occasion.
+// At most five of each, so that nobody has to read a long list: see "Few choices first" in README.md. "cue" helps to remember something of their own to put on the lamp.
+export interface Occasion { slug: string; title: string; cue: string }
+export const MOMENTS: { slug: string; title: string; occasions: Occasion[] }[] = [
+  { slug: 'love', title: 'Someone I love', occasions: [
+    { slug: 'met', title: 'How we met', cue: 'Where were you standing when you first said hello?' },
+    { slug: 'engaged', title: 'We said yes', cue: 'The place of the question, or the sky above it.' },
+    { slug: 'wedding', title: 'A wedding', cue: 'The place, the date, and a word from your vows.' },
+    { slug: 'anniversary', title: 'An anniversary', cue: 'Think of one ordinary day together that you would live again.' },
+    { slug: 'because', title: 'Just because', cue: 'What do you two say to each other that nobody else would understand?' },
+  ] },
+  { slug: 'child', title: 'A child of any age', occasions: [
+    { slug: 'baby', title: 'A new baby', cue: 'The first name, or the minute the world changed.' },
+    { slug: 'bedtime', title: 'Bedtime', cue: 'The name you say when you turn off the big light.' },
+    { slug: 'siblings', title: 'Brothers and sisters', cue: 'All the names together, in the order they would choose.' },
+    { slug: 'birthday', title: 'A birthday', cue: 'What are they proud of this year?' },
+    { slug: 'graduate', title: 'A graduation', cue: 'Name the work they did, not only the diploma.' },
+  ] },
+  { slug: 'family', title: 'Family, a friend or a pet', occasions: [
+    { slug: 'parent', title: 'A mom or dad', cue: 'One small thing they did that you still remember.' },
+    { slug: 'grandparent', title: 'Grandparents', cue: 'What do you call them? Which place smells like their kitchen?' },
+    { slug: 'friend', title: 'A best friend', cue: 'Where did you two laugh the most?' },
+    { slug: 'thanks', title: 'To say thank you', cue: 'What is different because of them?' },
+    { slug: 'pet', title: 'A pet', cue: 'The name you really call them, or the walk they love.' },
+  ] },
+  { slug: 'home', title: 'A home or a city', occasions: [
+    { slug: 'newhome', title: 'A new home', cue: 'The street, and who lives there now.' },
+    { slug: 'roots', title: 'Where I come from', cue: 'Your first street, in the language you spoke there.' },
+    { slug: 'city', title: 'A city I love', cue: 'The corner where the city became yours.' },
+    { slug: 'trip', title: 'A trip to remember', cue: 'The one place you still talk about.' },
+  ] },
+  { slug: 'apart', title: 'Someone I miss', occasions: [
+    { slug: 'distance', title: 'Love at a distance', cue: 'Your place, their place, and what you say before you hang up.' },
+    { slug: 'abroad', title: 'Family far away', cue: 'The two places that are both home.' },
+    { slug: 'leaving', title: 'Someone who is leaving', cue: 'A place here that will always be theirs.' },
+    { slug: 'memory', title: 'In loving memory', cue: 'Take your time. A name is enough, or a place they loved.' },
+  ] },
 ];
 
 // How each font feels: easier to choose by than its name.

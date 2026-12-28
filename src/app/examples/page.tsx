@@ -30,16 +30,18 @@ export default async function ExamplesPage({ searchParams }: PageProps<'/example
   const s = await shop();
   if (!s.showExamples && !(await isOwner())) notFound();
   const all = (await shopExamples()).map(item);
-  const moments = MOMENTS.map(m => ({ ...m, examples: mixed(all.filter(e => e.moment === m.slug)) })).filter(m => m.examples.length > 0);
+  const moments = MOMENTS.map(m => ({ ...m, occasions: m.occasions.map(o => ({ ...o, examples: mixed(all.filter(e => e.occasion === o.slug)) })).filter(o => o.examples.length > 0) })).filter(m => m.occasions.length > 0);
+  // A link may name who it is for (?for=love) or the occasion (?for=wedding).
   const asked = (await searchParams).for;
-  const { momentsTitle, examplesPick, examplesMore, pickButton, choicesTitle, choicesText, yourWords, fontTitle, asShown, orderTitle, orderText, orderCopy } = s;
+  const start = moments.find(m => m.slug === asked || m.occasions.some(o => o.slug === asked)) ?? moments[0];
+  const { momentsTitle, occasionsTitle, notSure, examplesPick, examplesMore, pickButton, choicesTitle, choicesText, yourWords, fontTitle, asShown, orderTitle, orderText, orderCopy } = s;
   return (
     <section className="gallery">
       <header><h1>{s.examplesTitle}</h1><p className="pre">{s.examplesText}</p></header>
-      {moments.length > 0 && (
-        <Chooser moments={moments} start={(moments.find(m => m.slug === asked) ?? moments[0]!).slug} first={s.examplesFirst} fonts={FIRST_FONTS} feel={FEEL}
+      {start && (
+        <Chooser moments={moments} start={start.slug} startOccasion={start.occasions.find(o => o.slug === asked)?.slug ?? ''} first={s.examplesFirst} fonts={FIRST_FONTS} feel={FEEL}
           kinds={STUDIOS.map(({ slug, title, asks }) => ({ slug, title, asks }))} choices={CHOICES.filter(c => c.main).map(c => ({ title: c.title, for: c.for, labels: c.labels }))}
-          texts={{ momentsTitle, examplesPick, examplesMore, pickButton, choicesTitle, choicesText, yourWords, fontTitle, asShown, orderTitle, orderText, orderCopy }} />
+          texts={{ momentsTitle, occasionsTitle, notSure, examplesPick, examplesMore, pickButton, choicesTitle, choicesText, yourWords, fontTitle, asShown, orderTitle, orderText, orderCopy }} />
       )}
       <details className="option-charts">
         <summary>{s.choicesMore}</summary>

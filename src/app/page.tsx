@@ -15,7 +15,7 @@ import { EnterForm } from './enter-form';
 // One lamp for each moment, so that the first choice is one that visitors can already make.
 async function teaser() {
   const all = await shopExamples();
-  return MOMENTS.flatMap(moment => mixed(all.filter(e => e.moment === moment.slug)).slice(0, 1).map(example => ({ moment, example }))).slice(0, 4);
+  return MOMENTS.flatMap(moment => moment.occasions.flatMap(o => mixed(all.filter(e => e.occasion === o.slug))).slice(0, 1).map(example => ({ moment, example }))).slice(0, 4);
 }
 
 export default async function EnterPage({ searchParams }: PageProps<'/'>) {

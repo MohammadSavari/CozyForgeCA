@@ -4,7 +4,7 @@ import { relight, type Light } from './light';
 
 // Pictures in today's light. The last ones are kept in memory, because each takes a moment to make.
 
-const KEPT = 120;
+const KEPT = 240;
 const ready = new Map<string, Promise<Uint8Array | null>>();
 let queue: Promise<unknown> = Promise.resolve(); // one at a time: a large picture needs a lot of memory
 

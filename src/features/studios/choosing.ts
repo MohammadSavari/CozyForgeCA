@@ -1,8 +1,8 @@
 // What a visitor picks on the examples page. No Next.js here, so it can be tested.
 
-// Takes one of each kind of lamp in turn, so that the first few are not all alike.
-export function mixed<T extends { studio: string }>(examples: T[]): T[] {
-  const kinds = [...new Set(examples.map(e => e.studio))].map(k => examples.filter(e => e.studio === k));
+// Takes one of each kind of lamp in turn, so that the first few are not all alike. Or one of each occasion.
+export function mixed<T extends { studio: string }>(examples: T[], by: (e: T) => string = e => e.studio): T[] {
+  const kinds = [...new Set(examples.map(by))].map(k => examples.filter(e => by(e) === k));
   return Array.from({ length: Math.max(0, ...kinds.map(k => k.length)) }, (_, i) => kinds.flatMap(k => k.slice(i, i + 1))).flat();
 }
 

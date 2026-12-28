@@ -17,6 +17,7 @@
     "migrate": "node --env-file-if-exists=.env db/migrate.mts",
     "backup": "node --env-file-if-exists=.env db/backup.mts",
     "restore": "node --env-file-if-exists=.env db/restore.mts",
+    "examples": "node --env-file-if-exists=.env studios/make-examples.mts",
     "choices": "node --env-file-if-exists=.env studios/make-choices.mts",
     "etsy-sync": "node --env-file-if-exists=.env db/etsy-sync.mts"
   },

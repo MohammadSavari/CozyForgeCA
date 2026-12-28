@@ -6,7 +6,7 @@ import { ExamplePicture } from '@/features/studios/pictures';
 import { ActionForm } from '@/ui/action-form';
 import { saveTemplates } from './actions';
 
-type Item = Omit<Example, 'studio' | 'moment' | 'state'>;
+type Item = Omit<Example, 'studio' | 'occasion' | 'state'>;
 interface Group { slug: string; title: string; items: Item[] }
 
 export function TemplatesForm({ groups, hidden }: { groups: Group[]; hidden: string[] }) {
