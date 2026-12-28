@@ -3,7 +3,9 @@ import { existsSync, readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import choices from '../studios/choices.json' with { type: 'json' };
 import examples from '../studios/examples.json' with { type: 'json' };
-import { STUDIOS } from '../studios/index.ts';
+import { readWishes } from '../src/features/orders/personalization.ts';
+import { fontsFor, mixed, orderText } from '../src/features/studios/choosing.ts';
+import { FEEL, FIRST_FONTS, MOMENTS, STUDIOS } from '../studios/index.ts';
 
 test('every example has a design page, settings and both pictures', () => {
   assert.equal(new Set(examples.map(e => e.slug)).size, examples.length);
@@ -29,10 +31,36 @@ test('every picture of choices is there and shows all options', () => {
   }
 });
 
-test('few choices are offered first: at most three for a lamp, with at most five options', () => {
+test('visitors get few choices: a font and at most two more for a lamp, with at most five options', () => {
   const main = choices.filter(c => 'main' in c && c.main);
   for (const c of main) assert.ok(c.cells.length <= 5, c.slug);
-  for (const s of STUDIOS) assert.ok(main.filter(c => !c.studio || c.studio === s.slug).length <= 3, s.slug);
+  for (const s of STUDIOS) assert.ok(main.filter(c => ('for' in c && c.for ? c.for : [c.studio]).includes(s.slug)).length <= 2, s.slug);
+  assert.ok(MOMENTS.length <= 5);
+  for (const m of MOMENTS) assert.ok(examples.some(e => e.moment === m.slug), m.slug);
+  for (const e of examples) assert.ok(MOMENTS.some(m => m.slug === e.moment), e.slug);
+});
+
+test('every font has a feeling and can be shown to visitors', () => {
+  const fonts = Object.values(JSON.parse(readFileSync('fonts/fonts.json', 'utf8')) as Record<string, Record<string, string>>).flatMap(g => Object.entries(g));
+  const css = readFileSync('src/app/styles/fonts.css', 'utf8');
+  for (const [name, file] of fonts) assert.ok(FEEL[name] && css.includes(`fonts/${file}"`) && css.includes(`[data-font="${name}"]`), name);
+  assert.equal(new Set(Object.values(FEEL)).size, fonts.length);
+  for (const f of FIRST_FONTS) assert.ok(FEEL[f], f);
+  assert.deepEqual(fontsFor('Pacifico', 'Emma', FIRST_FONTS), ['Pacifico', 'Great Vibes', 'Crimson Text', 'Poppins', 'Kaushan Script']);
+  assert.deepEqual(fontsFor('Lobster', 'خانه ما', FIRST_FONTS), ['Amiri']);
+});
+
+test('the text for an order is understood by the design page', () => {
+  for (const s of STUDIOS) {
+    const text = orderText('Paris', s.asks, ' Emma ', 'Poppins', [['Moon', 'Without a moon']]);
+    assert.deepEqual(readWishes(text), { style: 'Paris', [s.asks[0]!.toLowerCase()]: 'Emma', font: 'Poppins' }, s.slug);
+    for (const a of s.asks) assert.equal(Object.keys(readWishes(`${a}: ${a === 'Time' ? '21:30' : '12 June 2024'}`)).length, 1, a);
+  }
+});
+
+test('the first examples are of different kinds', () => {
+  assert.deepEqual(mixed([['a', 1], ['a', 2], ['b', 3]].map(([studio, n]) => ({ studio: String(studio), n }))).map(e => e.n), [1, 3, 2]);
+  assert.deepEqual(mixed([]), []);
 });
 
 test('titles of examples are different, because customers order by title', () => {

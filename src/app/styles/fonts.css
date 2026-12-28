@@ -1,0 +1,29 @@
+/* The fonts for the lamps. A visitor only loads the ones that are on the page. A test compares this with fonts/fonts.json. */
+@font-face { font-family: "Great Vibes"; src: url("../../../fonts/GreatVibes-Regular.ttf"); font-display: swap; }
+[data-font="Great Vibes"] { font-family: "Great Vibes", serif; }
+@font-face { font-family: "Allura"; src: url("../../../fonts/Allura-Regular.ttf"); font-display: swap; }
+[data-font="Allura"] { font-family: "Allura", serif; }
+@font-face { font-family: "Parisienne"; src: url("../../../fonts/Parisienne-Regular.ttf"); font-display: swap; }
+[data-font="Parisienne"] { font-family: "Parisienne", serif; }
+@font-face { font-family: "Courgette"; src: url("../../../fonts/Courgette-Regular.ttf"); font-display: swap; }
+[data-font="Courgette"] { font-family: "Courgette", serif; }
+@font-face { font-family: "Kaushan Script"; src: url("../../../fonts/KaushanScript-Regular.ttf"); font-display: swap; }
+[data-font="Kaushan Script"] { font-family: "Kaushan Script", serif; }
+@font-face { font-family: "Pacifico"; src: url("../../../fonts/Pacifico-Regular.ttf"); font-display: swap; }
+[data-font="Pacifico"] { font-family: "Pacifico", serif; }
+@font-face { font-family: "Lobster"; src: url("../../../fonts/Lobster-Regular.ttf"); font-display: swap; }
+[data-font="Lobster"] { font-family: "Lobster", serif; }
+@font-face { font-family: "Amatic SC"; src: url("../../../fonts/AmaticSC-Bold.ttf"); font-display: swap; }
+[data-font="Amatic SC"] { font-family: "Amatic SC", serif; }
+@font-face { font-family: "Crimson Text"; src: url("../../../fonts/CrimsonText-Regular.ttf"); font-display: swap; }
+[data-font="Crimson Text"] { font-family: "Crimson Text", serif; }
+@font-face { font-family: "Gentium Book Plus"; src: url("../../../fonts/GentiumBookPlus-Regular.ttf"); font-display: swap; }
+[data-font="Gentium Book Plus"] { font-family: "Gentium Book Plus", serif; }
+@font-face { font-family: "Amiri"; src: url("../../../fonts/Amiri-Regular.ttf"); font-display: swap; }
+[data-font="Amiri"] { font-family: "Amiri", serif; }
+@font-face { font-family: "Lato"; src: url("../../../fonts/Lato-Regular.ttf"); font-display: swap; }
+[data-font="Lato"] { font-family: "Lato", serif; }
+@font-face { font-family: "Poppins"; src: url("../../../fonts/Poppins-Regular.ttf"); font-display: swap; }
+[data-font="Poppins"] { font-family: "Poppins", serif; }
+@font-face { font-family: "Philosopher"; src: url("../../../fonts/Philosopher-Regular.ttf"); font-display: swap; }
+[data-font="Philosopher"] { font-family: "Philosopher", serif; }

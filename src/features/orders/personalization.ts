@@ -17,7 +17,7 @@ const LABELS: [keyof Wishes, RegExp][] = [
 export function readWishes(text: string): Wishes {
   const found: Wishes = {};
   for (const line of text.split(/\r?\n/)) {
-    const m = /^\s*(?:[-*•]|\d+[.)])?\s*([^:=]{2,40}?)\s*[:=]\s*(.+?)\s*$/.exec(line);
+    const m = /^\s*(?:[-*•]|\d+[.)])?\s*([^:=]{2,40}?)\s*[:=]\s*(\S.*?)\s*$/.exec(line);
     if (!m) continue;
     const label = m[1]!.toLowerCase().replaceAll('’', "'").replace(/\(.*?\)/g, '').replace(/\s+/g, ' ').trim();
     for (const [key, pattern] of LABELS) {

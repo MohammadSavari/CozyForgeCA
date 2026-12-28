@@ -12,7 +12,7 @@ const STUDIO_ICONS: Record<string, ReactNode> = {
 };
 export const StudioIcon = ({ slug }: { slug: string }) => <Drawing>{(Object.hasOwn(STUDIO_ICONS, slug) && STUDIO_ICONS[slug]) || <path d="M9 31l3-9L28 6l6 6-16 16ZM25 9l6 6" />}</Drawing>;
 
-export const ExamplePicture = ({ example, small }: { example: Omit<Example, 'studio' | 'state'>; small?: boolean }) => (
+export const ExamplePicture = ({ example, small }: { example: Pick<Example, 'slug' | 'title' | 'width' | 'height'>; small?: boolean }) => (
   <img src={`/examples/${example.slug}${small ? '-small' : ''}.webp`} alt={example.title} width={example.width} height={example.height} loading="lazy" />
 );
 

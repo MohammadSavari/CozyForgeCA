@@ -18,7 +18,7 @@ export default async function TemplatesPage() {
   return (
     <>
       <h1>Templates</h1>
-      <p>Drag them into the order you like, or use the arrows. It counts for the design pages and for <Link href="/examples">the examples that visitors see</Link>. The first of each group also stands for its lamp type.</p>
+      <p>Drag them into the order you like, or use the arrows. It counts for the design pages and for <Link href="/examples">the examples that visitors see</Link>. Visitors first say who the lamp is for, and then see these in turn: one of each group, starting with the first.</p>
       <TemplatesForm groups={groups} hidden={arranged.hidden} />
     </>
   );

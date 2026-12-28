@@ -24,7 +24,7 @@ The server converts text and lines to shapes and refuses a file that breaks a ru
 
 ## Examples
 
-[examples.json](examples.json) lists the examples shown beside the design page and in the public gallery. Each has a `slug`, the `studio` it belongs to, a `title`, a `text` and the `state` that `getState()` returns. Its picture is `examples/<slug>.webp`, made with the light `#ffcf94` on `#14110d`; the site shows it in the shop's own light.
+[examples.json](examples.json) lists the examples shown beside the design page and in the public gallery. Each has a `slug`, the `studio` it belongs to, a `moment` (who it is for), a `title`, a `text` and the `state` that `getState()` returns. Its picture is `examples/<slug>.webp`, made with the light `#ffcf94` on `#14110d`; the site shows it in the shop's own light.
 
 Use only made-up names. Never use a customer's design. Every `title` must be different, because customers order by it (`Style: Paris`).
 
@@ -36,9 +36,20 @@ After changing a font, an option or this list, run `npm run choices`, or `npm ru
 
 ### Few choices first
 
-Too many choices make people put off a decision, or doubt it afterwards, above all when the options are hard to compare and they do not know yet what they want. So customers start from a finished lamp, and only the pictures with `"main": true` are open on the page. All others are behind one button, for people who do know what they want.
+Too many choices make people put off a decision, or doubt it afterwards, above all when the options are hard to compare and they do not know yet what they want. So the page follows these rules:
 
-A test keeps it that way: at most three main pictures for each kind of lamp, with at most five options in each. To offer something new there, take something else away.
+| Rule | Why | Where |
+|---|---|---|
+| Ask who it is for, not which product | Visitors know that already | `MOMENTS` in [index.ts](index.ts), `moment` of each example |
+| Start from a finished lamp, with one suggestion | Adjusting is easier than composing | `examples.json` |
+| Show their own words at once | It becomes their lamp | `src/app/examples/chooser.tsx` |
+| Name fonts by feeling | "Romantic" says more than "Great Vibes" | `FEEL`, `FIRST_FONTS` in [index.ts](index.ts) |
+| Every question has an answer already | Doing nothing is always safe | `chooser.tsx` |
+| End clearly, with a text to copy | A finished choice is not doubted | `asks` in [index.ts](index.ts) |
+
+Only the settings with `"main": true` in `choices.json` are asked (`"for"` says for which lamps); all others are behind one button. A test allows five moments, five fonts and, for each lamp, two more questions with five options. To add something there, take something else away.
+
+Keep it honest: no invented popularity, no countdowns and no "only 2 left". "Our suggestion" is an opinion, and that is what it says.
 
 ## Without the simple form
 

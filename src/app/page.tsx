@@ -2,19 +2,20 @@ import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { customerOrder } from '@/features/access/session';
 import { shop } from '@/features/settings/shop';
+import { mixed } from '@/features/studios/choosing';
 import { ExamplePicture } from '@/features/studios/pictures';
 import { shopExamples } from '@/features/studios/shop-examples';
-import { STUDIOS } from '@/features/studios/studios';
+import { MOMENTS } from '@/features/studios/studios';
 import { Icon } from '@/ui/icons';
 import { Stand } from '@/ui/lamp';
 import { LaserScene } from '@/ui/laser';
 import { enter } from './actions';
 import { EnterForm } from './enter-form';
 
-// One lamp of each kind, so that the first choice is only between kinds.
+// One lamp for each moment, so that the first choice is one that visitors can already make.
 async function teaser() {
   const all = await shopExamples();
-  return STUDIOS.flatMap(kind => all.filter(e => e.studio === kind.slug).slice(0, 1).map(example => ({ kind, example }))).slice(0, 4);
+  return MOMENTS.flatMap(moment => mixed(all.filter(e => e.moment === moment.slug)).slice(0, 1).map(example => ({ moment, example }))).slice(0, 4);
 }
 
 export default async function EnterPage({ searchParams }: PageProps<'/'>) {
@@ -40,7 +41,7 @@ export default async function EnterPage({ searchParams }: PageProps<'/'>) {
     {shelf.length > 0 && (
       <section className="night teaser">
         <h2>{s.examplesTitle}</h2>
-        <div className="shelf">{shelf.map(({ kind, example }) => <Link key={kind.slug} href={`/examples#${kind.slug}`}><span className="lamp-body"><ExamplePicture example={example} /><Stand /></span><strong>{kind.title}</strong></Link>)}</div>
+        <div className="shelf">{shelf.map(({ moment, example }) => <Link key={moment.slug} href={`/examples?for=${moment.slug}`}><span className="lamp-body"><ExamplePicture example={example} /><Stand /></span><strong>{moment.title}</strong></Link>)}</div>
         <Link className="button" href="/examples">{s.examplesLink}</Link>
       </section>
     )}

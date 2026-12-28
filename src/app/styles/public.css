@@ -30,22 +30,45 @@
 .gallery { display: grid; grid-template-columns: minmax(0, 1fr); gap: 2.5rem; padding: 1.5rem 0 4rem; margin-bottom: -3rem; }
 .gallery > header { display: grid; gap: 0.75rem; max-width: 40rem; }
 .gallery > header p { font-size: 1.125rem; }
-.kinds { display: flex; flex-wrap: wrap; gap: 0.75rem; }
-.kinds .button { display: inline-flex; align-items: center; gap: 0.5rem; }
-.kinds svg { width: 1.5rem; height: 1.5rem; }
-.gallery > section { scroll-margin-top: 1rem; }
 .gallery ul { display: grid; grid-template-columns: repeat(auto-fit, minmax(9.5rem, 1fr)); gap: 1rem 1.25rem; padding: 0; margin-top: 1rem; list-style: none; }
-.gallery li { display: grid; grid-row: span 2; grid-template-rows: subgrid; }
+.gallery li { display: grid; grid-row: span 3; grid-template-rows: subgrid; }
 .gallery figure { display: grid; align-items: end; justify-items: center; padding-bottom: 1rem; }
 .gallery img { max-height: 26rem; }
+.gallery li h2 { font: 600 1.0625rem/1.4 inherit; font-family: inherit; }
+.gallery li .with-icon svg { width: 1.25rem; height: 1.25rem; }
+.gallery li .button { justify-self: start; align-self: start; margin-bottom: 1rem; }
+.gallery li.chosen .button { border-color: var(--glow); background: var(--glow); color: var(--on-glow); }
+.gallery .more { margin-top: 1rem; }
+
+/* Choosing: chips, and the visitor's own words in each font. */
+.gallery fieldset { min-width: 0; margin: 0; padding: 0; border: 0; }
+.gallery legend { padding: 0; margin-bottom: 0.75rem; font-weight: 600; }
+.moments { display: flex; flex-wrap: wrap; gap: 0.625rem; }
+.moments:not(.small) legend { font: 400 1.5rem/1.3 var(--heading), Georgia, serif; }
+.chip { position: relative; display: inline-flex; align-items: center; min-height: 2.75rem; padding: 0.5rem 1.125rem; border: 1px solid var(--control); border-radius: 2rem; cursor: pointer; }
+.small .chip { font-weight: 400; }
+.chip input, .lettering input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.chip:hover, .lettering label:hover { border-color: var(--glow); }
+.chip:has(:checked) { border-color: var(--glow); background: var(--glow); color: var(--on-glow); }
+.chip:has(:focus-visible), .lettering label:has(:focus-visible) { outline: 3px solid var(--on-stage); outline-offset: 2px; }
+.yours { display: grid; grid-template-columns: minmax(0, 1fr); gap: 2rem; padding-top: 2.5rem; border-top: 1px solid var(--line); scroll-margin-top: 1rem; }
+.yours[hidden] { display: none; }
+.yours > figure { align-content: start; gap: 1rem; }
+.yours > figure img { max-height: 20rem; }
+.yours .stack { gap: 1.5rem; max-width: 40rem; }
+@media (min-width: 56rem) { .yours { grid-template-columns: 1fr 1.4fr; } .yours > figure { position: sticky; top: 2rem; align-self: start; } }
+.lettering { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(15rem, 100%), 1fr)); gap: 0.75rem; }
+.lettering legend { grid-column: 1 / -1; }
+.lettering label { position: relative; justify-items: center; align-content: space-between; gap: 0.5rem; padding: 1rem 0.75rem 0.75rem; border: 1px solid var(--line); border-radius: var(--radius); font-weight: 400; text-align: center; }
+.lettering label:has(:checked) { border-color: var(--glow); box-shadow: inset 0 0 0 1px var(--glow); }
+.sample { max-width: 100%; overflow-wrap: anywhere; color: color-mix(in srgb, var(--glow) 55%, white); font-size: 2rem; line-height: 1.4; text-shadow: 0 0 0.35em var(--glow); }
 
 /* Every option of a setting in one picture. In columns, because the pictures have very different heights. */
-.option-charts { display: grid; grid-template-columns: minmax(0, 1fr); gap: 2.5rem; padding-top: 2.5rem; border-top: 1px solid var(--line); }
-.option-charts > h2 { font-size: 1.875rem; }
-.option-charts section > h3 { font: 400 1.375rem/1.3 var(--heading), Georgia, serif; }
-.option-charts details > section { margin-top: 2rem; }
-.option-charts > div, .option-charts section > div { columns: 26rem 2; column-gap: 2.5rem; margin-top: 1rem; }
+.option-charts { padding-top: 2.5rem; border-top: 1px solid var(--line); }
+.option-charts section > h2 { font: 400 1.375rem/1.3 var(--heading), Georgia, serif; }
+.option-charts > section { margin-top: 2rem; }
+.option-charts section > div { columns: 26rem 2; column-gap: 2.5rem; margin-top: 1rem; }
 .gallery .option-charts figure { display: block; justify-items: normal; padding: 0 0 2rem; break-inside: avoid; }
-.option-charts h4 { margin: 0; font-size: 1.0625rem; }
+.option-charts h3 { margin: 0; font-size: 1.0625rem; }
 .option-charts a { display: block; margin-top: 0.75rem; }
 .option-charts img { display: block; width: 100%; max-height: none; height: auto; border: 1px solid var(--line); border-radius: var(--radius); }

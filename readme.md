@@ -122,9 +122,9 @@ On the map and sky pages, **Shape and texts** has **Move up or down** for the pi
 
 ## Example lamps
 
-`/examples` shows made-up lamps to everyone, with a link on the sign-in page. Its texts and the switch to hide it are in **Settings**, under the customer page. The same examples are beside each design page: click one to take its style. Under **Templates**, drag them into the order you like, or hide some; the first of each group stands for its lamp type. To add one, see [studios/README.md](studios/README.md#examples).
+`/examples` shows made-up lamps to everyone, with a link on the sign-in page. Its texts and the switch to hide it are in **Settings**, under the customer page. The same examples are beside each design page: click one to take its style. Under **Templates**, drag them into the order you like, or hide some; visitors see one of each group in turn. To add one, see [studios/README.md](studios/README.md#examples).
 
-The page offers few choices on purpose. Each kind of lamp shows three examples, the first marked **Our suggestion**; the others are behind **More examples**. Below them are a few optional changes, such as the font, and one button opens every option. The number of examples and all these texts are in **Settings**. See [Few choices first](studios/README.md#few-choices-first).
+The page asks one easy question at a time. First who the lamp is for, then which of three lamps they like, the first marked **Our suggestion**. Then visitors type their own words and see them in five fonts, named by how they feel. Everything has an answer already, so they can skip it. At the end is a text to copy into the order. What they type stays in their browser. One button opens every option. The number of examples and all these texts are in **Settings**. See [Few choices first](studios/README.md#few-choices-first).
 
 A customer can order by the name of an example. A line such as `Style: Paris` in the order makes a new design start from that example, with the customer's own place and words.
 

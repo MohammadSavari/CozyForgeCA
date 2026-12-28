@@ -79,6 +79,7 @@ test('reads labelled lines', () => {
   assert.deepEqual(readWishes('Names: Emma & Tom\r\n2) Place: Ottawa, Canada\nSpecial date: June 12th, 2024 at 9:30 pm\nSecond line: Always: forever\nFont = Lora\nGift wrap: yes\nThanks'),
     { name: 'Emma & Tom', place: 'Ottawa, Canada', date: '2024-06-12', time: '21:30', second: 'Always: forever', font: 'Lora' });
   assert.deepEqual(readWishes('Style: Paris\nFont style: Lato'), { style: 'Paris', font: 'Lato' });
+  assert.deepEqual(readWishes('Place: \nDate:\nMessage: Hi'), { message: 'Hi' }); // open lines are not answers
   assert.deepEqual(readWishes('Just make it nice'), {});
   assert.deepEqual(readWishes('Google Maps link: https://maps.app.goo.gl/abc'), { place: 'https://maps.app.goo.gl/abc' });
 });

@@ -2,7 +2,7 @@
 
 import { useRef, useState } from 'react';
 
-export function CopyText({ text, label }: { text: string; label: string }) {
+export function CopyText({ text, label, button = 'Copy the message', rows = 12, primary }: { text: string; label: string; button?: string; rows?: number; primary?: boolean }) {
   const box = useRef<HTMLTextAreaElement>(null);
   const [said, say] = useState('');
   const copy = async () => {
@@ -16,8 +16,8 @@ export function CopyText({ text, label }: { text: string; label: string }) {
   };
   return (
     <>
-      <label>{label}<textarea key={text} ref={box} defaultValue={text} rows={12} /></label>
-      <div className="row"><button className="button" type="button" onClick={copy}>Copy the message</button><span role="status">{said}</span></div>
+      <label>{label}<textarea key={text} ref={box} defaultValue={text} rows={rows} /></label>
+      <div className="row"><button className={primary ? 'button primary' : 'button'} type="button" onClick={copy}>{button}</button><span role="status">{said}</span></div>
     </>
   );
 }
