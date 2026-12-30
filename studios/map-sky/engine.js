@@ -523,6 +523,7 @@ function drawPanel(S, SKY) {
   const disc = S.panel.disc, tab = disc && disc.tab ? { w: max(10, min(disc.tabW, disc.d * 0.85)), h: max(3, disc.tabH) } : null;
   const p = disc ? Object.assign({}, S.panel, { w: disc.d, h: disc.d + (tab ? tab.h : 0), map: disc.d, margin: 0 }) : S.panel;
   const W = p.w, m = p.margin == null ? 10 : p.margin; let H = p.h;
+  const across = W - 2 * max(m, min(11.5, 0.0767 * W));  // room for a straight line: a wooden stand covers the sides of the sheet, so 10 mm stay free, and script letters reach 1.5 mm further
   // place and date: curved around the map as in the other styles, but drawn here so that its font and size can be chosen
   const joined = t => /[\u0590-\u08FF\u0900-\u0DFF\uFB1D-\uFDFF\uFE70-\uFEFC]/.test(t);        // scripts whose letters join cannot be bent
   const capT = S.layers.caption && S.caption ? capital(S, cleanEmoji(S.caption)) : '', capF = p.capFont || 'Lato', labF = p.labFont || 'Lato', lab = p.labSize || 1;
@@ -582,9 +583,9 @@ function drawPanel(S, SKY) {
   const curveCap = (cy, top) => { const q = { t: capT, f: capF, c: PANEL.sky, size: 1.9 * cs * k, sp: 0.25 * cs * k }; arc(q, W / 2, cy, (top ? cT : cB) * k, top); text.caption = q.size; };
   if (!disc) {
     const curved = capT && !form && !joined(capT); k = D / 2 / (curved ? oB + 0.3 : uc + 0.8);
-    const top = m + D, free = H - m - top, rows = wanted.map(q => row(q, W - 2 * m));
+    const top = m + D, free = H - m - top, rows = wanted.map(q => row(q, across));
     const grow = min(1.5, 0.75 * free / max(1, wanted.reduce((s, q) => s + q[1] * 1.45, 0)));       // fill the space under the map
-    if (grow > 1) rows.forEach(q => { q.size = min(q.size * grow, (W - 2 * m) / max(0.1, measure(q.t, q.f))); });
+    if (grow > 1) rows.forEach(q => { q.size = min(q.size * grow, across / max(0.1, measure(q.t, q.f))); });
     const fit = min(1, (free - 4) / max(1, rows.reduce((s, q) => s + q.size * 1.45, 0)));      // never taller than the space under the map
     rows.forEach(q => { q.size *= fit; });
     if (!rows.length) skyY = H / 2;                    // no message: map in the middle

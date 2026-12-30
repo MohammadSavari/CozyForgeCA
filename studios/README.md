@@ -25,6 +25,7 @@ The owner can open a design page to visitors under **Website**. They get the sam
 - **Cut:** `fill="none" stroke="#ff0000" stroke-width="0.0254"`.
 - Only the fonts in [../fonts/fonts.json](../fonts/fonts.json).
 - Write colours, strokes and fonts as attributes, not as styles or classes.
+- Keep a message at least 10 mm from the sides of a sheet: a wooden stand covers them. `map-sky/` does it by itself; a test checks it.
 
 The server converts text and lines to shapes and refuses a file that breaks a rule.
 

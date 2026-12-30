@@ -24,6 +24,13 @@ test('without moving, the drawing is what it always was', () => {
   assert.deepEqual(draw(undefined).info.touching.length, 0);
 });
 
+test('a long message leaves 10 mm free at both sides of a sheet, where a wooden stand covers it', () => {
+  for (const [title, line2] of [['A message that is much too long for one line', 'You and me'], ['Hello', 'A second line that is much too long for one line of this sheet']]) {
+    const { boxes } = draw(undefined, { title, line2, size: 3, size2: 3 }).info;
+    for (const key of ['title', 'line2']) assert.ok(150 / 2 - boxes[key]![2] >= 10, `${title}: ${key}`);
+  }
+});
+
 test('each part moves by itself, and stops at the edge', () => {
   const before = draw(undefined).info, after = draw({ title: -5 }).info;
   assert.ok(Math.abs(after.boxes.title![0] - before.boxes.title![0] - 5) < 0.01);
